@@ -6,6 +6,11 @@ import React from "react";
 import { View, ScrollView, Text } from "react-native";
 
 import Background from "../../../assets/image/Backround.svg";
+import Menu from "../../../assets/icon/Menu.svg";
+import User from "../../../assets/icon/User.svg";
+import Box from "../../../assets/icon/Box.svg";
+import Wallet from "../../../assets/icon/Wallet.svg";
+import More from "../../../assets/icon/More.svg";
 import { getDeviceWidth } from "../../../utils/dimensions";
 import SectionTitle from "../../../components/elements/SectionTitle";
 import { Link } from "expo-router";
@@ -15,6 +20,15 @@ import { StatusBar } from "expo-status-bar";
 
 export default function HomeScreen() {
   const width = getDeviceWidth();
+
+
+  const menuItems = [
+    { icon: <Box width={43} height={40} />, title: "Check Stok" },
+    { icon: <Wallet width={43} height={40} />, title: "Bill Pay" },
+    { icon: <More width={43} height={40} />, title: "More" }
+  ];
+
+
 
   return (
     <ScrollView className="bg-white">
@@ -27,8 +41,9 @@ export default function HomeScreen() {
           <View className="absolute top-20 left-1/2 -translate-x-1/2  z-40 w-[100vw] px-14 py-2 bg-red-500/0">
 
             <FlexRow className="items-center justify-between">
-              <View className="w-[35px] bg-white rounded-full  h-[35px]"></View>
-              <View className="w-[35px] bg-white rounded-full  h-[35px]"></View>
+              <Menu className="" width={27} height={27} />
+              <User className="" width={27} height={27} />
+
             </FlexRow>
           </View>
 
@@ -69,109 +84,48 @@ export default function HomeScreen() {
             />
 
 
-            <FlexRow className="justify-between gap-1 ">
-              <View className="w-[32%] h-[150px] bg-black rounded-md my-2">
-                <View className="relative w-full h-[100px] ">
-                  <View className="absolute left-1/3 -translate-x-1/2 top-1/3 -translate-y-1/2 w-[40px] h-[40px] bg-primary z-10 rounded-full"></View>
-                  <View className=" absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 flex z-20 justify-center items-center w-[60px] h-[60px] bg-black rounded-full ">
-                    <View><Text className="text-5xl">📃</Text></View>
-                  </View>
-                  <View className="w-[40px] h-[40px] bg-secondary z-10 rounded-full absolute left-2/3 -translate-x-1/2 top-2/3 -translate-y-1/2"></View>
-                </View>
-                <Text className="mt-2 text-lg font-semibold text-center text-white">Check Stok</Text>
-              </View>
-              <View className="w-[32%] h-[150px] bg-black rounded-md my-2">
-                <View className="relative w-full h-[100px] ">
-                  <View className="absolute left-1/3 -translate-x-1/2 top-1/3 -translate-y-1/2 w-[40px] h-[40px] bg-primary z-10 rounded-full"></View>
-                  <View className=" absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 flex z-20 justify-center items-center w-[60px] h-[60px] bg-black rounded-full ">
-                    <View><Text className="text-5xl">📃</Text></View>
-                  </View>
-                  <View className="w-[40px] h-[40px] bg-secondary z-10 rounded-full absolute left-2/3 -translate-x-1/2 top-2/3 -translate-y-1/2"></View>
-                </View>
-                <Text className="mt-2 text-lg font-semibold text-center text-white">Bill Pay</Text>
+            <FlexRow className="justify-between gap-1">
+              {menuItems.map((item, index) => (
+                <View key={index} className="w-[32%] h-[150px] bg-black rounded-md my-2">
+                  <View className="relative w-full h-[100px] ">
 
-              </View>
-              <View className="w-[32%] h-[150px] bg-black rounded-md my-2">
-                <View className="relative w-full h-[100px] ">
-                  <View className="absolute left-1/3 -translate-x-1/2 top-1/3 -translate-y-1/2 w-[40px] h-[40px] bg-primary z-10 rounded-full"></View>
-                  <View className=" absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 flex z-20 justify-center items-center w-[60px] h-[60px] bg-black rounded-full ">
-                    <View><Text className="text-5xl">📃</Text></View>
-                  </View>
-                  <View className="w-[40px] h-[40px] bg-secondary z-10 rounded-full absolute left-2/3 -translate-x-1/2 top-2/3 -translate-y-1/2"></View>
-                </View>
-                <Text className="mt-2 text-lg font-semibold text-center text-white">More</Text>
+                    <View className="absolute z-20 flex items-center justify-center scale-150 -translate-x-1/2 -translate-y-1/2 left-1/2 top-1/2 ">
+                      {item.icon}
+                    </View>
 
-              </View>
+                  </View>
+                  <Text className="mt-2 text-lg font-semibold text-center text-white">
+                    {item.title}
+                  </Text>
+                </View>
+              ))}
             </FlexRow>
+
+
           </View>
 
 
           {/* Last Transaction */}
           <View className="mt-7">
-            <FlexRow className="justify-between gap-4 mb-5">
-              <SectionTitle
-                title="Recent Transaction"
-                className="mb-4 "
-              />
-              <Link href="/tabs/transactions">Show All</Link>
+            <FlexRow className="items-center justify-between mb-5">
+              <SectionTitle title="Recent Transaction" />
+              <Link href="/tabs/transactions" className="font-medium text-black">Show All</Link>
             </FlexRow>
 
-
-
-            <View>
-              <View className="flex-row items-start mb-3">
-                <View className="items-center justify-center w-16 h-16 mr-4 bg-purple-100 rounded-xl">
-                  <Text className="text-2xl">💎</Text>
+            {[1, 2, 3].map((item) => (
+              <View key={item} className="flex-row items-center p-4 mb-3 bg-white rounded-xl">
+                <View className="items-center justify-center w-12 h-12 mr-3 rounded-lg bg-black/15">
+                  <Text className="text-xl">💎</Text>
                 </View>
 
                 <View className="flex-1">
-                  <Text className="text-xl font-bold text-gray-900">Umum</Text>
-                  <Text className="text-sm text-gray-500">2025-05-19</Text>
+                  <Text className="text-lg font-semibold text-gray-800">Umum</Text>
+                  <Text className="text-xs text-gray-400">2025-05-19</Text>
                 </View>
-                <View className="">
-                  <Text className="text-lg">Rp 700K</Text>
-                </View>
+
+                <Text className="text-lg font-medium text-black">Rp 700K</Text>
               </View>
-            </View>
-
-            {/*  */}
-
-            <View>
-              <View className="flex-row items-start mb-3">
-                <View className="items-center justify-center w-16 h-16 mr-4 bg-purple-100 rounded-xl">
-                  <Text className="text-2xl">💎</Text>
-                </View>
-
-                <View className="flex-1">
-                  <Text className="text-xl font-bold text-gray-900">Umum</Text>
-                  <Text className="text-sm text-gray-500">2025-05-19</Text>
-                </View>
-                <View className="">
-                  <Text className="text-lg">Rp 700K</Text>
-                </View>
-              </View>
-            </View>
-
-            {/*  */}
-
-            <View>
-              <View className="flex-row items-start mb-3">
-                <View className="items-center justify-center w-16 h-16 mr-4 bg-purple-100 rounded-xl">
-                  <Text className="text-2xl">💎</Text>
-                </View>
-
-                <View className="flex-1">
-                  <Text className="text-xl font-bold text-gray-900">Umum</Text>
-                  <Text className="text-sm text-gray-500">2025-05-19</Text>
-                </View>
-                <View className="">
-                  <Text className="text-lg">Rp 700K</Text>
-                </View>
-              </View>
-            </View>
-
-
-
+            ))}
           </View>
         </View>
 

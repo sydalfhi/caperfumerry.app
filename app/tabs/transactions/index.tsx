@@ -154,11 +154,7 @@ const TransactionsScreen = () => {
       <Animated.View
         className="mb-3 overflow-hidden bg-white rounded-xl"
         style={{
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.05,
-          shadowRadius: 6,
-          elevation: 2,
+
           transform: [{
             scale: fadeAnim.interpolate({
               inputRange: [0, 1],
@@ -232,7 +228,7 @@ const TransactionsScreen = () => {
 
         {/* Search and Filter */}
         <View className="flex-row items-center mb-5">
-          <View className="flex-row items-center flex-1 px-4 py-3 bg-white rounded-lg shadow-sm">
+          <View className="flex-row items-center flex-1 px-4 py-3 bg-white ">
             <SearchIcon />
             <TextInput
               className="flex-1 text-black"
@@ -243,7 +239,7 @@ const TransactionsScreen = () => {
             />
           </View>
           <TouchableOpacity
-            className="items-center justify-center p-3 ml-3 bg-white rounded-lg shadow-sm"
+            className="items-center justify-center p-3 ml-3 bg-white rounded-lg "
             activeOpacity={0.7}
           >
             <FilterIcon />

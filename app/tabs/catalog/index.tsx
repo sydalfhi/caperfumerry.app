@@ -65,35 +65,34 @@ const CatalogScreen = () => {
     }).start();
   }, [fadeAnim]);
 
-  const renderItem = ({ item }) => (
+  const renderItem = ({ item }: { item: any }) => (
     <Animated.View style={{ opacity: fadeAnim }}>
       <TouchableOpacity
-        className="p-5 mb-4 bg-white shadow-sm rounded-xl"
+        className="px-2 pb-1 mb-2 bg-white rounded-xl"
         style={{
           shadowColor: '#000',
           shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.1,
           shadowRadius: 4,
-          elevation: 2,
         }}
         onPress={() => openModal(item)}
       >
-        <View className="flex-row items-start">
-          <View className="items-center justify-center w-12 h-12 mr-4 bg-purple-100 rounded-full">
-            <Text className="text-xl">💎</Text>
+        <View className="flex-row items-center p-2 mb-3 bg-white rounded-xl">
+          <View className="items-center justify-center w-12 h-12 mr-3 rounded-full bg-primary/15">
+            <Text className="text-xl">🤙</Text>
           </View>
 
           <View className="flex-1">
-            <Text className="text-lg font-bold text-gray-800">{item.name}</Text>
-            <Text className="text-sm text-gray-500">{item.brand}</Text>
+            <Text className="text-lg font-semibold text-gray-800">{item.name}</Text>
+            <Text className="text-sm text-gray-400">{item.brand}</Text>
 
-            <View className="flex-row justify-between mt-3">
-              <View className="px-2 py-1 bg-blue-100 rounded-full">
-                <Text className="text-xs font-medium text-blue-800">
+            <View className="flex-row items-center justify-between mt-2">
+              <View className="px-3 py-1 rounded-full bg-primary/15">
+                <Text className="text-xs font-medium text-black">
                   Stok: {item.stock}ml
                 </Text>
               </View>
-              <Text className="text-base font-bold text-orange-600">
+              <Text className="text-base font-bold text-black">
                 Rp {item.price.toLocaleString()}/ml
               </Text>
             </View>
@@ -114,7 +113,7 @@ const CatalogScreen = () => {
         </View>
 
         <View className="flex-row items-center mb-5">
-          <View className="flex-row items-center flex-1 px-4 py-3 bg-white rounded-lg shadow-sm">
+          <View className="flex-row items-center flex-1 px-4 py-3 bg-white rounded-lg ">
             <Text className="mr-2 text-gray-500">🔍</Text>
             <TextInput
               className="flex-1 text-gray-800"
@@ -155,10 +154,6 @@ const CatalogScreen = () => {
             className="w-full px-6 pt-6 pb-8 bg-white rounded-t-3xl"
             style={{
               transform: [{ translateY: slideAnim }],
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: -4 },
-              shadowOpacity: 0.1,
-              shadowRadius: 8,
             }}
           >
             <TouchableOpacity
