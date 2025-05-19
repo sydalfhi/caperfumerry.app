@@ -32,16 +32,16 @@ export default function HomeScreen() {
 
   return (
     <ScrollView className="bg-white">
-      <StatusBar style="light" />
 
       <View>
-        <View className="relative mb-5 ">
+        <View className="relative mb-0 ">
           <Background className="relative z-10" width={width} height={width} />
 
-          <View className="absolute top-20 left-1/2 -translate-x-1/2  z-40 w-[100vw] px-14 py-2 bg-red-500/0">
+          <View className="absolute top-20 left-1/2 -translate-x-1/2  z-40 w-[100vw] px-8 py-2 bg-red-500/0">
 
             <FlexRow className="items-center justify-between">
               <Menu className="" width={27} height={27} />
+              <Text className="font-medium text-white">Jumat, 12 Agustus 2023</Text>
               <User className="" width={27} height={27} />
 
             </FlexRow>
@@ -49,10 +49,9 @@ export default function HomeScreen() {
 
           <View className="absolute top-0 -left-[100px] rounded-full w-[280px] h-[280px] bg-white/10 blur-xl"></View>
           <View className="absolute -top-[120px] -right-[120px] rounded-full w-[280px] h-[280px] bg-white/10 blur-xl"></View>
-          <View className="absolute z-30 -top-[120px] left-[0px] rounded-full w-[280px] h-[280px] bg-black"></View>
-          <View className="absolute z-30 top-[80px] -right-[110px] rounded-full w-[280px] h-[280px] bg-black"></View>
-          <View className="absolute -z-10 top-[240px] left-1/2 -translate-x-1/2 rounded-full w-[280px] h-[180px] bg-black/20 blur-xl "></View>
-          <View className="absolute -z-10 top-[155px]  -right-[60px]  rounded-full w-[280px] h-[250px] bg-black blur-xl "></View>
+          <View className="absolute z-30 -top-[180px] -left-[100px] rounded-full w-[280px] h-[280px] bg-black"></View>
+          <View className="absolute z-30 -top-[90px] -right-[90px] rounded-full w-[200px] h-[200px] bg-black"></View>
+
           <View className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-[100vw] h-[340px] backdrop-blur-3xl"></View>
           <View className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-[350px] h-[300px] bg-red-500/0">
             <View className="relative flex flex-col items-center justify-center w-full h-full">
@@ -71,8 +70,6 @@ export default function HomeScreen() {
             </View>
 
           </View>
-
-
         </View>
 
         <View className="px-6">

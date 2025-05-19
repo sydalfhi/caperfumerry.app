@@ -1,6 +1,18 @@
+
+interface PerfumeItem {
+  id: string;
+  name: string;
+  brand: string;
+  stock: number;
+  price: number;
+  description: string;
+}
+
+
 import { Link } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState, useRef } from 'react';
+import { useRouter } from 'expo-router';
 import {
   View,
   Text,
@@ -29,15 +41,39 @@ const screenHeight = Dimensions.get('window').height;
 
 const CatalogScreen = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedItem, setSelectedItem] = useState(null);
+  const [selectedItem, setSelectedItem] = useState<PerfumeItem | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(screenHeight)).current;
+  const [quantity, setQuantity] = useState(0);
+  const [discount, setDiscount] = useState(0);
 
   const filteredPerfumes = perfumes.filter((item) =>
     item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     item.brand.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+
+  const router = useRouter();
+
+  const handleIncrement = () => {
+    if (quantity < selectedItem.stock) {
+      setQuantity(quantity + 1);
+    }
+  };
+
+  const handleDecrement = () => {
+    if (quantity > 0) {
+      setQuantity(quantity - 1);
+    }
+  };
+
+  const calculateSubTotal = () => {
+    const total = quantity * selectedItem.price;
+    const discountAmount = total * (discount / 100);
+    return total - discountAmount;
+  };
+
 
   const openModal = (item) => {
     setSelectedItem(item);
@@ -65,7 +101,7 @@ const CatalogScreen = () => {
     }).start();
   }, [fadeAnim]);
 
-  const renderItem = ({ item }: { item: any }) => (
+  const renderItem = ({ item }: { item: PerfumeItem }) => (
     <Animated.View style={{ opacity: fadeAnim }}>
       <TouchableOpacity
         className="px-2 pb-1 mb-2 bg-white rounded-xl"
@@ -181,21 +217,81 @@ const CatalogScreen = () => {
                 <View className="mb-6">
                   <Text className="mb-4 text-gray-700">{selectedItem.description}</Text>
 
-                  <View className="flex-row justify-between mb-3">
-                    <Text className="text-gray-500">Stok Tersedia</Text>
-                    <Text className="font-medium text-gray-800">{selectedItem.stock} ml</Text>
-                  </View>
 
-                  <View className="flex-row justify-between mb-3">
-                    <Text className="text-gray-500">Harga per ml</Text>
-                    <Text className="font-bold text-orange-600">Rp {selectedItem.price.toLocaleString()}</Text>
+                  {/* bagian DalamModal */}
+                  {/*buat di bagian ini  */}
+                  <View className="mb-4">
+                    {/* Input Jumlah dengan tombol +/- */}
+                    <View className="flex-row items-center justify-between mb-4">
+                      <Text className="text-gray-700">Jumlah (ml)</Text>
+                      <View className="flex-row items-center w-1/2">
+                        <TouchableOpacity
+                          className="px-3 py-2 bg-gray-200 rounded-l-md"
+                          onPress={handleDecrement}
+                          disabled={quantity <= 0}
+                        >
+                          <Text className={`${quantity <= 0 ? 'text-gray-400' : 'text-gray-700'}`}>-</Text>
+                        </TouchableOpacity>
+                        <TextInput
+                          className="flex-1 px-3 py-2 text-center text-gray-800 border-t border-b border-gray-300"
+                          value={quantity.toString()}
+                          onChangeText={(text) => {
+                            const num = parseInt(text) || 0;
+                            if (num <= selectedItem.stock) {
+                              setQuantity(num);
+                            }
+                          }}
+                          keyboardType="numeric"
+                        />
+                        <TouchableOpacity
+                          className="px-3 py-2 bg-gray-200 rounded-r-md"
+                          onPress={handleIncrement}
+                          disabled={quantity >= selectedItem.stock}
+                        >
+                          <Text className={`${quantity >= selectedItem.stock ? 'text-gray-400' : 'text-gray-700'}`}>+</Text>
+                        </TouchableOpacity>
+                      </View>
+                      <Text className="ml-1 text-xs text-gray-500">
+                        Stok: {selectedItem.stock}ml
+                      </Text>
+                    </View>
+
+                    {/* Input Diskon */}
+                    <View className="flex-row items-center justify-between mb-4">
+                      <Text className="text-gray-700">Diskon (%)</Text>
+                      <TextInput
+                        className="w-[73%] px-3 py-2 text-right text-gray-800 border border-gray-300 rounded-md"
+                        value={discount.toString()}
+                        onChangeText={(text) => {
+                          const num = parseInt(text) || 0;
+                          if (num >= 0 && num <= 100) {
+                            setDiscount(num);
+                          }
+                        }}
+                        keyboardType="numeric"
+                      />
+                    </View>
+
+                    {/* Sub Total */}
+                    <View className="flex-row items-center justify-between pt-3 mt-2 border-t border-gray-200">
+                      <Text className="font-medium text-gray-700">Sub Total</Text>
+                      <Text className="font-bold text-gray-900">
+                        Rp {calculateSubTotal().toLocaleString()}
+                      </Text>
+                    </View>
                   </View>
                 </View>
 
 
-                <Link replace={false} href={'/cart'} className='block w-full py-3 bg-orange-500 rounded-md rounded-lg"'>
-                  <Text className="font-bold text-center text-white ">Tambahkan ke Keranjang</Text>
-                </Link>
+                <Pressable
+                  onPress={() => {
+                    closeModal();
+                    router.push('/cart');
+                  }}
+                  className="block w-full py-3 bg-orange-500 rounded-lg"
+                >
+                  <Text className="font-bold text-center text-white">Tambahkan ke Keranjang</Text>
+                </Pressable>
               </>
             )}
           </Animated.View>

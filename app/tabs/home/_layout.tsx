@@ -1,7 +1,7 @@
 import { Stack } from "expo-router";
 
 const HomeLayout = () => {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return <Stack screenOptions={{ headerShown: false, statusBarStyle: "light" }} />;
 };
 
 export default HomeLayout;

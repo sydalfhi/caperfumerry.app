@@ -1,4 +1,3 @@
-
 import { StatusBar } from 'expo-status-bar';
 import React, { useState, useRef } from 'react';
 import {
@@ -8,10 +7,12 @@ import {
   Pressable,
   Dimensions,
   Animated,
+  Modal,
+  TouchableWithoutFeedback,
+  TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import FlexRow from '../../components/fragments/FlexRow';
-import FlexCol from '../../components/fragments/FlexCol';
 
 const perfumes = [
   { id: '1', name: 'Aqua di Gio', brand: 'Giorgio Armani', stock: 100, price: 2000, description: 'A fresh, aquatic fragrance inspired by the Mediterranean.' },
@@ -25,7 +26,6 @@ const CardScreen = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedItem, setSelectedItem] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
-  const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(screenHeight)).current;
 
   const filteredPerfumes = perfumes.filter((item) =>
@@ -33,27 +33,25 @@ const CardScreen = () => {
     item.brand.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const toggleBottomSheet = () => {
+    if (modalVisible) {
+      Animated.timing(slideAnim, {
+        toValue: screenHeight,
+        duration: 300,
+        useNativeDriver: true,
+      }).start(() => setModalVisible(false));
+    } else {
+      setModalVisible(true);
+      Animated.timing(slideAnim, {
+        toValue: screenHeight / 2,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+    }
+  };
 
-  React.useEffect(() => {
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: 500,
-      useNativeDriver: true,
-    }).start();
-  }, [fadeAnim]);
-
-  const renderItem = ({ item }) => (
-
-    <View
-      className="p-5 mb-4 bg-white shadow-sm rounded-xl"
-      style={{
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 2,
-      }}
-    >
+  const renderItem = ({ item }: { item: any }) => (
+    <View className="p-2 mb-2 bg-white rounded-lg">
       <View className="flex-row items-start">
         <View className="items-center justify-center w-12 h-12 mr-4 bg-purple-100 rounded-full">
           <Text className="text-xl">💎</Text>
@@ -84,28 +82,20 @@ const CardScreen = () => {
         </View>
       </View>
     </View>
-
   );
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       <StatusBar style="dark" />
 
-      <View className="p-5">
-        <View className="mb-6">
-          <Text className="text-2xl font-bold text-gray-900">Keranjang</Text>
-          <Text className="text-gray-500">Keranjang Parfum favorit Anda</Text>
-        </View>
-
-
-
+      <View className="flex-1 px-5">
         {filteredPerfumes.length > 0 ? (
           <FlatList
             data={filteredPerfumes}
             keyExtractor={(item) => item.id}
             renderItem={renderItem}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 20 }}
+            contentContainerStyle={{ paddingBottom: 120 }}
           />
         ) : (
           <View className="items-center justify-center py-10">
@@ -114,23 +104,87 @@ const CardScreen = () => {
         )}
       </View>
 
-
-      <View className='w-full h-[100px]   absolute bottom-0 left-0 right-0'>
-        <View className='w-full px-5 py-3 '>
+      <View className='w-full h-[100px] absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200'>
+        <View className='w-full px-5 py-3'>
           <FlexRow className='items-center justify-between'>
-            <View className='flex flex-col items-start justify-start '>
+            <View className='flex flex-col items-start justify-start'>
               <Text className='text-xl font-black text-black'>Total Belanja</Text>
               <Text className='text-lg text-black'>Rp 260.00</Text>
             </View>
 
-            <Pressable className='px-5 py-2 rounded-full bg-primary'>
+            <Pressable
+              className='px-5 py-2 rounded-full bg-primary'
+              onPress={toggleBottomSheet}
+            >
               <Text className='text-white'>Selanjutnya</Text>
             </Pressable>
           </FlexRow>
         </View>
       </View>
 
+      {/* Bottom Sheet */}
+      <Modal
+        transparent={true}
+        visible={modalVisible}
+        animationType="none"
+        onRequestClose={toggleBottomSheet}
+      >
+        <TouchableWithoutFeedback onPress={toggleBottomSheet}>
+          <View className="flex-1 bg-black/50" />
+        </TouchableWithoutFeedback>
 
+        <Animated.View
+          className="absolute left-0 right-0 bg-white rounded-t-3xl"
+          style={[
+            {
+              height: screenHeight / 2,
+              transform: [{ translateY: slideAnim }],
+              paddingBottom: 20,
+            }
+          ]}
+        >
+          <View className="items-center py-3">
+            <View className="w-10 h-1 bg-gray-300 rounded-full" />
+          </View>
+
+          <View className="p-5">
+            <FlexRow className='items-center justify-between'>
+              <Text className="text-xl font-bold">Pembayaran</Text>
+              <TouchableOpacity
+                onPress={toggleBottomSheet}
+                className="p-2 "
+              >
+                <View className="items-center justify-center w-8 h-8 rounded-full bg-rose-500">
+                  <Text className="text-lg font-black text-white">×</Text>
+                </View>
+              </TouchableOpacity>
+            </FlexRow>
+
+            <View className="mt-4 space-y-4">
+              <View className="flex-row justify-between">
+                <Text className="text-gray-600">Subtotal</Text>
+                <Text className="font-medium">Rp 260.00</Text>
+              </View>
+
+              <View className="flex-row justify-between">
+                <Text className="text-gray-600">Biaya Admin</Text>
+                <Text className="font-medium">Rp 2.000</Text>
+              </View>
+
+              <View className="h-px my-2 bg-gray-200" />
+
+              <View className="flex-row justify-between">
+                <Text className="text-lg font-bold">Total</Text>
+                <Text className="text-lg font-bold text-primary">Rp 262.000</Text>
+              </View>
+
+              <Pressable className="p-3 mt-6 rounded-lg bg-primary">
+                <Text className="font-medium text-center text-white">Bayar Sekarang</Text>
+              </Pressable>
+            </View>
+          </View>
+        </Animated.View>
+      </Modal>
     </SafeAreaView>
   );
 };
