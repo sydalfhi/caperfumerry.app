@@ -1,220 +1,65 @@
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  Animated,
-  TextInput
-} from 'react-native'
-import React, { useState, useRef } from 'react'
+import { View, Text, FlatList, ActivityIndicator } from 'react-native'
+import React from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
-
-// Dummy transaction data
-const transactions = [
-  {
-    id: '1',
-    name: 'Parfum Lavender Blossom',
-    date: '2025-05-18',
-    time: '14:30',
-    total: 'Rp 250.000',
-    category: 'Aromatik',
-    type: 'income',
-  },
-  {
-    id: '2',
-    name: 'Parfum Ocean Breeze',
-    date: '2025-05-17',
-    time: '11:00',
-    total: 'Rp 300.000',
-    category: 'Segar',
-    type: 'income',
-  },
-  {
-    id: '3',
-    name: 'Parfum Sweet Vanilla',
-    date: '2025-05-16',
-    time: '15:45',
-    total: 'Rp 280.000',
-    category: 'Manis',
-    type: 'income',
-  },
-  {
-    id: '4',
-    name: 'Parfum Oud Royal',
-    date: '2025-05-15',
-    time: '10:30',
-    total: 'Rp 500.000',
-    category: 'Kayu',
-    type: 'income',
-  },
-  {
-    id: '5',
-    name: 'Parfum Citrus Burst',
-    date: '2025-05-14',
-    time: '09:20',
-    total: 'Rp 220.000',
-    category: 'Buah',
-    type: 'income',
-  },
-]
-
-
-// Color theme
-const colors = {
-  primary: '#FF5116',
-  primaryLight: '#FFF1EC',
-  secondary: '#FFAA00',
-  accent: '#FFB2F0',
-  black: '#1E1F20',
-  white: '#FFFFFF',
-  gray: '#F5F5F5',
-  darkGray: '#888',
-  lightGray: '#FAFAFA',
-  success: '#4CAF50',
-}
-
-// Custom icon component
-const TransactionIcon = ({ category, type }: { category: string, type: string }) => {
-  const getIcon = () => {
-    switch (category) {
-      case 'Telekomunikasi': return '📱';
-      case 'Hiburan': return '🎬';
-      case 'Makanan': return '🍔';
-      case 'Transportasi': return '🚕';
-      case 'Pendapatan': return '💰';
-      default: return '💸';
-    }
-  }
-
-  return (
-    <View
-      className={`w-12 h-12 rounded-full items-center justify-center ${type === 'income' ? 'bg-green-100' : 'bg-orange-100'
-        }`}
-    >
-      <Text className="text-xl">{getIcon()}</Text>
-    </View>
-  )
-}
-
-// Chevron icon component
-const ChevronIcon = ({ expanded }: { expanded: boolean }) => {
-  return (
-    <View className="items-center justify-center w-5 h-5">
-      <Text className="text-lg text-gray-500">
-        {expanded ? '▲' : '▼'}
-      </Text>
-    </View>
-  )
-}
-
-// Search icon component
-const SearchIcon = () => {
-  return (
-    <View className="mr-2">
-      <Text className="text-gray-500">🔍</Text>
-    </View>
-  )
-}
-
-// Filter icon component
-const FilterIcon = () => {
-  return (
-    <View className="items-center justify-center">
-      <Text className="text-orange-500">⚙️</Text>
-    </View>
-  )
-}
+import { useRiwayat } from '../../../hooks/useRiwayat';
+import { Ionicons } from '@expo/vector-icons';
+import { formatCurrency } from '../../../utils/formatCurrency';
+import { formatDate } from '../../../utils/formatDate';
+import { RiwayatTransaksi } from '../../../types/riwayatType';
 
 const TransactionsScreen = () => {
-  const [expandedId, setExpandedId] = useState<string | null>(null)
-  const [searchQuery, setSearchQuery] = useState('')
-  const fadeAnim = useRef(new Animated.Value(0)).current
+  const { data: dataRiwayat, isLoading: isLoadingRiwayat, isError: isErrorRiwayat, hasNextPage } = useRiwayat();
+  console.log("🚀 ~ TransactionsScreen ~ hasNextPage:", hasNextPage)
 
-  React.useEffect(() => {
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: 500,
-      useNativeDriver: true,
-    }).start()
-  }, [fadeAnim])
 
-  const toggleExpand = (id: string) => {
-    setExpandedId(expandedId === id ? null : id)
+
+
+
+  const renderItem = ({ item }: { item: RiwayatTransaksi }) => (
+    <View className="p-4 mx-4 mb-3 bg-white shadow-sm rounded-xl">
+      <View className="flex-row items-start justify-between mb-2">
+        <View>
+          <Text className="text-lg font-semibold text-gray-800">{item.outgoing_no}</Text>
+          <Text className="text-gray-500">{item.outgoing_type}</Text>
+        </View>
+        <Text className={`text-lg font-bold ${item.trans_amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
+          {formatCurrency(item.trans_amount)}
+        </Text>
+      </View>
+
+      <View className="pt-3 mt-2 border-t border-gray-100">
+        <View className="flex-row items-center mb-1">
+          <Ionicons name="calendar-outline" size={16} color="#6b7280" />
+          <Text className="ml-2 text-gray-600">{formatDate(item.outgoing_date)}</Text>
+        </View>
+
+        <View className="flex-row items-center mb-1">
+          <Ionicons name="person-outline" size={16} color="#6b7280" />
+          <Text className="ml-2 text-gray-600">Kasir: {item.cashier}</Text>
+        </View>
+
+        <View className="flex-row items-center">
+          <Ionicons name="card-outline" size={16} color="#6b7280" />
+          <Text className="ml-2 text-gray-600">Pembayaran: {item.payment_type}</Text>
+        </View>
+      </View>
+    </View>
+  );
+
+  if (isLoadingRiwayat) {
+    return (
+      <SafeAreaView className="items-center justify-center flex-1 bg-gray-50">
+        <ActivityIndicator size="large" color="#3b82f6" />
+      </SafeAreaView>
+    );
   }
 
-  const filteredTransactions = transactions.filter(transaction =>
-    transaction.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    transaction.category.toLowerCase().includes(searchQuery.toLowerCase())
-  )
-
-  const renderItem = ({ item }: { item: any }) => {
-    const isExpanded = expandedId === item.id
-
+  if (isErrorRiwayat) {
     return (
-      <Animated.View
-        className="mb-3 overflow-hidden bg-white rounded-xl"
-        style={{
-
-          transform: [{
-            scale: fadeAnim.interpolate({
-              inputRange: [0, 1],
-              outputRange: [0.95, 1],
-            })
-          }],
-          opacity: fadeAnim
-        }}
-      >
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => toggleExpand(item.id)}
-          className="flex-row items-center justify-between p-4"
-        >
-          <TransactionIcon category={item.category} type={item.type} />
-
-          <View className="flex-1 mx-4">
-            <Text className="text-base font-semibold text-black">
-              {item.name}
-            </Text>
-            <Text className="text-sm text-gray-500">
-              {item.date} • {item.category}
-            </Text>
-          </View>
-
-          <View className="items-end">
-            <Text
-              className={`text-sm font-bold ${item.type === 'income' ? 'text-green-600' : 'text-black'
-                }`}
-            >
-              {item.total}
-            </Text>
-            <ChevronIcon expanded={isExpanded} />
-          </View>
-        </TouchableOpacity>
-
-        {isExpanded && (
-          <View className="px-4 pb-4">
-            <View className="h-px my-2 bg-gray-100" />
-            <View className="flex-row justify-between mb-2">
-              <Text className="text-sm text-gray-500">Waktu Penjualan</Text>
-              <Text className="text-sm font-medium text-black">{item.time}</Text>
-            </View>
-            <View className="flex-row justify-between mb-2">
-              <Text className="text-sm text-gray-500">Aroma</Text>
-              <Text className="text-sm font-medium text-black">{item.category}</Text>
-            </View>
-            <View className="flex-row justify-between">
-              <Text className="text-sm text-gray-500">Tipe Transaksi</Text>
-              <Text
-                className="text-sm font-bold text-green-600"
-              >
-                Penjualan
-              </Text>
-            </View>
-          </View>
-
-        )}
-      </Animated.View>
-    )
+      <SafeAreaView className="items-center justify-center flex-1 bg-gray-50">
+        <Text className="text-red-500">Gagal memuat riwayat transaksi</Text>
+      </SafeAreaView>
+    );
   }
 
   return (
@@ -222,47 +67,27 @@ const TransactionsScreen = () => {
       <View className="p-5">
         {/* Header */}
         <View className="mb-6">
-          <Text className="text-2xl font-bold text-black">Riwayat Transaksi</Text>
+          <Text className="text-2xl font-bold text-gray-900">Riwayat Transaksi</Text>
           <Text className="text-gray-500">Daftar transaksi terakhir Anda</Text>
         </View>
 
-        {/* Search and Filter */}
-        <View className="flex-row items-center mb-5">
-          <View className="flex-row items-center flex-1 px-4 py-3 bg-white ">
-            <SearchIcon />
-            <TextInput
-              className="flex-1 text-black"
-              placeholder="Cari transaksi..."
-              placeholderTextColor={colors.darkGray}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-            />
-          </View>
-          <TouchableOpacity
-            className="items-center justify-center p-3 ml-3 bg-white rounded-lg "
-            activeOpacity={0.7}
-          >
-            <FilterIcon />
-          </TouchableOpacity>
-        </View>
-
         {/* Transaction List */}
-        {filteredTransactions.length > 0 ? (
-          <FlatList
-            data={filteredTransactions}
-            keyExtractor={(item) => item.id}
-            renderItem={renderItem}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 20 }}
-          />
-        ) : (
-          <View className="items-center justify-center py-10">
-            <Text className="text-gray-500">Tidak ada transaksi ditemukan</Text>
-          </View>
-        )}
+        <FlatList
+          data={dataRiwayat?.pages[0]?.data || []}
+          keyExtractor={(item) => item.outgoing_no}
+          renderItem={renderItem}
+          contentContainerStyle={{ paddingBottom: 100 }}
+          ListEmptyComponent={
+            <View className="items-center justify-center p-8">
+              <Ionicons name="receipt-outline" size={48} color="#9ca3af" />
+              <Text className="mt-2 text-gray-500">Tidak ada transaksi</Text>
+            </View>
+          }
+          showsVerticalScrollIndicator={false}
+        />
       </View>
     </SafeAreaView>
-  )
-}
+  );
+};
 
-export default TransactionsScreen
+export default TransactionsScreen;

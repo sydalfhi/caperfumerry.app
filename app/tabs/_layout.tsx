@@ -1,16 +1,20 @@
 // app/_layout.tsx
 import { Tabs } from "expo-router";
-import { Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function LayoutTabs() {
+  const insets = useSafeAreaInsets();
+
   return (
     <>
       <StatusBar style="dark" />
-
       <Tabs
         screenOptions={({ route }) => ({
           headerShown: false,
+          tabBarHideOnKeyboard: true,
+          tabBarLabelPosition: "below-icon",
           tabBarShowLabel: true,
           tabBarActiveTintColor: "#2f95dc",
           tabBarInactiveTintColor: "#999",
@@ -18,13 +22,11 @@ export default function LayoutTabs() {
             backgroundColor: "#fff",
             borderTopWidth: 1,
             borderTopColor: "#eaeaea",
-            paddingBottom: 5,
-            height: 60,
+            paddingBottom: insets.bottom + 10, // Jarak aman dari tombol sistem
+            height: 60 + insets.bottom,         // Tinggi total bar
           },
-          tabBarIcon: ({ focused, color, size }) => {
+          tabBarIcon: ({ focused, color }) => {
             let iconName: string = "";
-            let iconLib: any = Ionicons;
-
             switch (route.name) {
               case "home":
                 iconName = focused ? "home" : "home-outline";
@@ -50,7 +52,6 @@ export default function LayoutTabs() {
         <Tabs.Screen name="catalog" />
         <Tabs.Screen name="transactions" />
         <Tabs.Screen name="setting" />
-
       </Tabs>
     </>
   );

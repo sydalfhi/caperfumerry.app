@@ -3,7 +3,7 @@
 
 
 import React from "react";
-import { View, ScrollView, Text } from "react-native";
+import { View, ScrollView, Text, TouchableOpacity } from "react-native";
 
 import Background from "../../../assets/image/Backround.svg";
 import Menu from "../../../assets/icon/Menu.svg";
@@ -37,13 +37,16 @@ export default function HomeScreen() {
         <View className="relative mb-0 ">
           <Background className="relative z-10" width={width} height={width} />
 
-          <View className="absolute top-20 left-1/2 -translate-x-1/2  z-40 w-[100vw] px-8 py-2 bg-red-500/0">
+          <View className="absolute top-20 left-1/2 -translate-x-1/2  z-[100] w-[100vw] px-8 py-2 bg-red-500/0 ">
 
-            <FlexRow className="items-center justify-between">
+            <FlexRow className="relative items-center justify-between">
               <Menu className="" width={27} height={27} />
-              <Text className="font-medium text-white">Jumat, 12 Agustus 2023</Text>
-              <User className="" width={27} height={27} />
 
+              <Text className="font-medium text-white">Jumat, 12 Agustus 2023</Text>
+
+              <Link href="/customer" asChild>
+                <User className="" width={27} height={27} />
+              </Link>
             </FlexRow>
           </View>
 

@@ -20,6 +20,7 @@ const RootLayout = () => {
         <Stack.Screen name="welcome" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
         <Stack.Screen name="tabs" options={{ headerShown: false, statusBarStyle: "dark" }} />
+        <Stack.Screen name="customer" options={{ headerShown: false, statusBarStyle: "dark" }} />
         <Stack.Screen
           name="cart"
           options={{
