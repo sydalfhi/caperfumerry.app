@@ -16,7 +16,7 @@ const KategoriHorizontal: React.FC<KategoriHorizontalProps> = ({ kategoriList, o
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 8, height: 50 }}
         >
-            {kategoriList.data.map((category) => (
+            {kategoriList.data.map((category: any) => (
                 <TouchableOpacity
                     key={category.cat_id}
                     className={`h-10 px-4 py-2 mr-3 rounded-full ${activeCategory === category.cat_id ? 'bg-black' : 'bg-primary'}`}

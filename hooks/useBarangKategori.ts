@@ -2,9 +2,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { getBarangKategori } from '../services/barangService';
 
-export const useBarangKategori = () => {
+export const useBarangKategori = (wareCode: string) => {
   return useQuery({
-    queryKey: ['barangKategori'],
-    queryFn: getBarangKategori,
+    queryKey: ['barangKategori', wareCode],
+    queryFn: ({ pageParam }) => getBarangKategori({ pageParam, wareCode }),
   });
 };

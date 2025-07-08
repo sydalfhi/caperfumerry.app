@@ -10,11 +10,14 @@ import Bintangtwo from "../assets/icon/Bintangtwo.svg";
 import Bintangthree from "../assets/icon/Bintangthree.svg";
 import Bintangfourth from "../assets/icon/Bintangfourth.svg";
 import Bintangfive from "../assets/icon/Bintangfive.svg";
+import { useAuthStore } from '../store/authStore';
 export default function WelcomeScreen() {
   const router = useRouter();
 
+  const { user } = useAuthStore();
+
   const handleContinue = () => {
-    router.replace('/tabs/home');
+    router.replace(user ? '/tabs/home' : '/(auth)/login');
   };
 
   return (

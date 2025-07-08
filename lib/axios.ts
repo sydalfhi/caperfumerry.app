@@ -12,4 +12,25 @@ const api = axios.create({
   },
 });
 
+// Optional: Add request interceptor for auth token
+api.interceptors.request.use(
+  (config) => {
+    // const token = await getToken(); // jika menggunakan auth
+    // if (token) config.headers.Authorization = `Bearer ${token}`;
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Optional: Add response interceptor for global error handling
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.code === 'ECONNABORTED') {
+      console.error('Request timeout');
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default api;

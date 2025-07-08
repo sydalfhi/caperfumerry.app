@@ -3,7 +3,7 @@
 
 
 import React from "react";
-import { View, ScrollView, Text, TouchableOpacity } from "react-native";
+import { View, ScrollView, Text, TouchableOpacity, ActivityIndicator } from "react-native";
 
 import Background from "../../../assets/image/Backround.svg";
 import Menu from "../../../assets/icon/Menu.svg";
@@ -16,11 +16,15 @@ import SectionTitle from "../../../components/elements/SectionTitle";
 import { Link } from "expo-router";
 import FlexRow from "../../../components/fragments/FlexRow";
 import { StatusBar } from "expo-status-bar";
+import { useLastFiveTransaction } from "../../../hooks/useRiwayat";
+import { formatDateIndonesia } from "../../../utils/formatDate";
+import { useAuthStore } from "../../../store/authStore";
 
 
 export default function HomeScreen() {
   const width = getDeviceWidth();
-
+  const { user } = useAuthStore();
+  // user?.ware_code || ''
 
   const menuItems = [
     { icon: <Box width={43} height={40} />, title: "Check Stok" },
@@ -28,7 +32,7 @@ export default function HomeScreen() {
     { icon: <More width={43} height={40} />, title: "More" }
   ];
 
-
+  const { data: transactions, isLoading: isLoadingTransaction, isError: isErrorTransaction } = useLastFiveTransaction(user?.ware_code || '');
 
   return (
     <ScrollView className="bg-white">
@@ -42,8 +46,9 @@ export default function HomeScreen() {
             <FlexRow className="relative items-center justify-between">
               <Menu className="" width={27} height={27} />
 
-              <Text className="font-medium text-white">Jumat, 12 Agustus 2023</Text>
-
+              <Text className="font-medium text-white">
+                {formatDateIndonesia(new Date().toISOString())}
+              </Text>
               <Link href="/customer" asChild>
                 <User className="" width={27} height={27} />
               </Link>
@@ -112,21 +117,45 @@ export default function HomeScreen() {
               <Link href="/tabs/transactions" className="font-medium text-black">Show All</Link>
             </FlexRow>
 
-            {[1, 2, 3].map((item) => (
-              <View key={item} className="flex-row items-center p-4 mb-3 bg-white rounded-xl">
-                <View className="items-center justify-center w-12 h-12 mr-3 rounded-lg bg-black/15">
-                  <Text className="text-xl">💎</Text>
-                </View>
+            {isLoadingTransaction ? (
+              <ActivityIndicator size="small" className="my-4" />
+            ) : isErrorTransaction ? (
+              <Text className="text-red-500">Failed to load transactions</Text>
+            ) : (
+              transactions?.map((transaction: any) => (
+                <View key={transaction.outgoing_no} className="flex-row items-center p-4 mb-3 bg-white rounded-xl">
+                  <View className="items-center justify-center w-12 h-12 mr-3 rounded-lg bg-black/15">
+                    <Text className="text-xl">
+                      {transaction.payment_type === 'Point' ? '🏆' : '💵'}
+                    </Text>
+                  </View>
 
-                <View className="flex-1">
-                  <Text className="text-lg font-semibold text-gray-800">Umum</Text>
-                  <Text className="text-xs text-gray-400">2025-05-19</Text>
-                </View>
+                  <View className="flex-1">
+                    <Text className="text-lg font-semibold text-gray-800">
+                      {transaction.outgoing_type}
+                    </Text>
+                    <Text className="text-xs text-gray-400">
+                      {transaction.outgoing_date}
+                    </Text>
+                    <Text className="text-xs text-gray-500">
+                      Kasir: {transaction.cashier}
+                    </Text>
+                  </View>
 
-                <Text className="text-lg font-medium text-black">Rp 700K</Text>
-              </View>
-            ))}
+                  <Text
+                    className={`text-lg font-medium ${transaction.trans_amount > 0 ? 'text-black' : 'text-red-500'
+                      }`}
+                  >
+                    {transaction.payment_type === 'Point'
+                      ? `${transaction.trans_payment} Points`
+                      : `Rp${transaction.trans_amount.toLocaleString('id-ID')}`
+                    }
+                  </Text>
+                </View>
+              ))
+            )}
           </View>
+
         </View>
 
       </View>

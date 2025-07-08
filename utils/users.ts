@@ -8,3 +8,6 @@ export const getInitials = (name: string) => {
 
         return initials;
     };
+
+
+    

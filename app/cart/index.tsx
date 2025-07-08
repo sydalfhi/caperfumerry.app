@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, FlatList, TextInput, Modal, Pressable } from 'react-native';
-import { useCart } from '../../hooks/useCart';
+
 import { Link } from 'expo-router';
+import { useCartStore } from '../../store/cartStore';
 
 type EditModalProps = {
   visible: boolean;
@@ -10,18 +11,7 @@ type EditModalProps = {
   onSave: (item: any) => void;
 };
 
-interface CartItem {
-  mtrl_code: string;
-  mtrl_name: string;
-  mtrl_category: string;
-  harga_jual: number;
-  harga_modal: number;
-  satuan: string;
-  jumlah: number;
-  diskon: number;
-  subTotal: number;
-  description?: string;
-}
+
 const EditModal = ({ visible, item, onClose, onSave }: EditModalProps) => {
   const [quantity, setQuantity] = useState(item.jumlah);
   const [discountPercent, setDiscountPercent] = useState(item.diskon);
@@ -181,7 +171,7 @@ const EditModal = ({ visible, item, onClose, onSave }: EditModalProps) => {
 
 const CartPage = () => {
 
-  const { items, updateCartItem, removeFromCart, clearCart, getTotal } = useCart();
+  const { items, updateCartItem, removeFromCart, clearCart, getTotal } = useCartStore();
   const [mounted, setMounted] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);

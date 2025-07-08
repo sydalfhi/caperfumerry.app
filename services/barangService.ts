@@ -1,32 +1,42 @@
-// services/barang.ts
 import api, { API_VERSION } from '../lib/axios';
+import { Kategori } from '../types/KategoryType';
 
-// Ambil daftar kategori barang
-export const getBarangKategori = async () => {
-  try {
-      const response = await api.get(`${API_VERSION}/barang/list-kategori?ware_code=TK104`);
-    return response.data;
-  } catch (error) {
-    console.error('Gagal mengambil kategori barang:', error);
-    throw error;
-  }
-};
-// services/barang.ts
+interface GetBarangListParams {
+  pageParam?: number;
+  wareCode: string; 
+}
 
-export const getBarangList = async ({ pageParam = 1 }) => {
-  try {
-    const response = await api.get(`${API_VERSION}/barang/list-barang?ware_code=TK104`, {
-      params: { page: pageParam,},
-    });
-    
-    return {
-      data: response.data.data, // array barang
-      nextPage: response.data.nextPage, // misal API kamu kasih info page selanjutnya
-      hasNextPage: response.data.hasNextPage, // boolean
-    };
-  } catch (error) {
-    console.error('Gagal mengambil List barang:', error);
-    throw error;
-  }
+export const getBarangKategori = async ({
+
+  pageParam = 1,
+  wareCode 
+})  => {
+  const response = await api.get(`${API_VERSION}/barang/list-kategori`, {
+       params: {
+      ware_code: wareCode,
+      page: pageParam
+      
+    }
+  });
+  return response.data;
 };
 
+export const getBarangList = async ({
+  pageParam = 1,
+  wareCode
+}: GetBarangListParams): Promise<any> => {
+  const response = await api.get(`${API_VERSION}/barang/list-barang`, {
+    params: {
+      ware_code: wareCode,
+      page: pageParam
+    }
+  });
+
+  return {
+    data: response.data.data,
+    currentPage: pageParam,
+    nextPage: response.data.nextPage,
+    hasNextPage: response.data.hasNextPage,
+    totalItems: response.data.totalItems
+  };
+};

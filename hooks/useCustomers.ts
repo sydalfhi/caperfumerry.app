@@ -9,7 +9,7 @@ export const useCustomers = (params?: {
   page?: number;
   limit?: number;
 }) => {
-  return useQuery({
+  return useQuery<Customer>({
     queryKey: ['customers', params], 
     queryFn: () => getCustomers(params),
     // keepPreviousData: true,
@@ -19,7 +19,7 @@ export const useCustomers = (params?: {
 
 
 export const useCustomerById = (cust_id: any) => {
-  return useQuery({
+  return useQuery<Customer>({
     queryKey: ['customer', cust_id],
     queryFn: () => getCustomerById(cust_id),
     enabled: !!cust_id, 
