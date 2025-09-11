@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
 import WelcomeScreen from './welcome';
 import LoginScreen from './(auth)/login';
 import HomeScreen from './tabs/home';

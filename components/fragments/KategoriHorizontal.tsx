@@ -14,18 +14,24 @@ const KategoriHorizontal: React.FC<KategoriHorizontalProps> = ({ kategoriList, o
         <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 8, height: 50 }}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12, gap: 8 }}
         >
             {kategoriList.data.map((category: any) => (
                 <TouchableOpacity
                     key={category.cat_id}
-                    className={`h-10 px-4 py-2 mr-3 rounded-full ${activeCategory === category.cat_id ? 'bg-black' : 'bg-primary'}`}
+                    className={`px-4 py-2 rounded-full border ${activeCategory === category.cat_id
+                        ? 'bg-blue-600 border-blue-600'
+                        : 'bg-white border-gray-300'}`}
                     onPress={() => {
                         setActiveCategory(category.cat_id);
                         onKategoriPress(category.cat_id, category.cat_name);
                     }}
                 >
-                    <Text className="text-sm text-white">{category.cat_name}</Text>
+                    <Text className={`text-sm font-medium ${activeCategory === category.cat_id
+                        ? 'text-white'
+                        : 'text-gray-700'}`}>
+                        {category.cat_name}
+                    </Text>
                 </TouchableOpacity>
             ))}
         </ScrollView>
