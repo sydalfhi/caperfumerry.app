@@ -9,6 +9,7 @@ export interface CartItem {
   diskon: number;
   subTotal: number;
   description?: string;
+  diskon_type?: string;
 }
 
 export interface CartState {

@@ -1,5 +1,5 @@
-import { View, Text, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native'
 import React from 'react'
+import { View, Text, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native'
 import { useCustomers } from '../../hooks/useCustomers';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';

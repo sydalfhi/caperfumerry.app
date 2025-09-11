@@ -67,8 +67,8 @@ const TransactionsScreen = () => {
       <View className="p-4 mx-4 mb-3 bg-white shadow-sm rounded-xl">
         <View className="flex-row items-start justify-between mb-2">
           <View>
-            <Text className="text-lg font-semibold text-gray-800">{item.outgoing_no}</Text>
-            <Text className="text-gray-500">{item.outgoing_type}</Text>
+            <Text className="text-lg font-semibold text-gray-800">{item.outgoing_type}</Text>
+            <Text className="text-gray-500">{item.outgoing_no}</Text>
           </View>
           <Text className={`text-lg font-bold ${item.trans_amount > 0 ? 'text-green-600' : 'text-red-600'}`}>
             {formatCurrency(item.trans_amount)}

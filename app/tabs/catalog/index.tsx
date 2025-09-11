@@ -2,7 +2,7 @@ import { Link } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import { Feather, Ionicons } from '@expo/vector-icons';
 import {
   View,
   Text,
@@ -15,6 +15,7 @@ import {
   Animated,
   Alert,
   ActivityIndicator,
+  ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import KategoriHorizontal from '../../../components/fragments/KategoriHorizontal';
@@ -27,6 +28,7 @@ import { formatCurrency } from '../../../utils/formatCurrency';
 import { useShallow } from 'zustand/react/shallow';
 import { useAuthStore } from '../../../store/authStore';
 import { useCartStore } from '../../../store/cartStore';
+import { queryClient } from '../../../lib/query';
 
 const screenHeight = Dimensions.get('window').height;
 
@@ -39,17 +41,10 @@ const CatalogScreen = () => {
   const [items, addToCart] = useCartStore(
     useShallow((state) => [state.items, state.addToCart])
   );
-  console.log("🚀 ~ CatalogScreen ~ items:", items)
+  const router = useRouter();
 
   const { data: kategoriList, isLoading: kategoriListLoading, isError: kategoriListError } = useBarangKategori(user?.ware_code || '');
-
-
-  const router = useRouter();
-  const handleKategoriPress = (id: string, nama: string) => {
-    console.log(`Kategori dipilih: ${nama} (ID: ${id})`);
-  };
-
-
+  const [selectedKategoriId, setSelectedKategoriId] = useState<string | null>(null);
 
   const {
     data,
@@ -58,8 +53,21 @@ const CatalogScreen = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = useBarangList(user?.ware_code || '');
 
+    refetch: refetchBarangList,
+  } = useBarangList(user?.ware_code || '', selectedKategoriId);
+
+  const handleKategoriPress = (id: string, nama: string) => {
+    // console.log(`Kategori dipilih: ${nama} (ID: ${id})`);
+    setSelectedKategoriId(id);
+    queryClient.cancelQueries(['barangList', user?.ware_code, selectedKategoriId]);
+
+    // Set kategori baru
+    setSelectedKategoriId(id);
+
+    // Refetch data baru
+    queryClient.invalidateQueries(['barangList', user?.ware_code, id]);
+  };
 
   // Untuk render data
   const allItems = data?.pages.flatMap(page => page.items) || [];
@@ -144,21 +152,18 @@ const CatalogScreen = () => {
 
 
   const handleIncrement = useCallback(() => {
-    if (quantity < 1000) {
-      const newQuantity = quantity + 1;
+    const newQuantity = (quantity || 0) + 1;
+    if (newQuantity <= 1000) {
       setQuantity(newQuantity);
       updateSubTotal(newQuantity, discount);
     }
   }, [quantity, discount, updateSubTotal]);
 
   const handleDecrement = useCallback(() => {
-    if (quantity > 0) {
-      const newQuantity = quantity - 1;
-      setQuantity(newQuantity);
-      updateSubTotal(newQuantity, discount);
-    }
+    const newQuantity = Math.max(0, (quantity || 0) - 1);
+    setQuantity(newQuantity);
+    updateSubTotal(newQuantity, discount);
   }, [quantity, discount, updateSubTotal]);
-
 
   const handleDiscountChange = (text: string) => {
     const num = parseInt(text) || 0;
@@ -175,7 +180,6 @@ const CatalogScreen = () => {
       updateSubTotal(num, discount);
     }
   };
-
   const openModal = (item: any) => {
     setSelectedItem({
       ...item,
@@ -220,34 +224,45 @@ const CatalogScreen = () => {
   let conter = 0;
   const renderItem = ({ item }: { item: any }) => (
     <TouchableOpacity
-      className="px-2 pb-1 mb-2 bg-white rounded-xl"
+      className="px-3 py-3 mb-3 bg-white rounded-xl"
       style={{
-        shadowColor: '#000',
+        shadowColor: '#357ABD',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
-        shadowRadius: 4,
+        shadowRadius: 6,
+        elevation: 3,
+        borderLeftWidth: 4,
+        borderLeftColor: '#357ABD'
       }}
       onPress={() => openModal(item)}
     >
-      <View className="flex-row items-center p-2 mb-3 bg-white rounded-xl">
-        <View className="items-center justify-center w-12 h-12 mr-3 rounded-full bg-primary/15">
-          <Text className="text-xl">{++conter}</Text>
+      <View className="flex-row items-center">
+        <View className="items-center justify-center w-10 h-10 mr-4 rounded-full bg-blue-50">
+          <Ionicons name="cube-outline" size={22} color="#357ABD" />
         </View>
 
         <View className="flex-1">
-          <Text className="text-lg font-semibold text-gray-800">{item.mtrl_name}</Text>
-          <Text className="text-sm text-gray-400">{item.mtrl_code}</Text>
+          <Text className="text-base font-semibold text-gray-800" numberOfLines={1}>
+            {item.mtrl_name}
+          </Text>
+          <Text className="mt-1 text-xs text-gray-500" numberOfLines={1}>
+            {item.mtrl_code}
+          </Text>
 
-          <View className="flex-row items-center justify-between mt-2">
-            <View className="px-3 py-1 rounded-full bg-primary/15">
-              <Text className="text-xs font-medium text-black">
-                Kategori: {item.mtrl_category}
+          <View className="flex-row items-center justify-between mt-3">
+            <View className="px-2 py-1 rounded-md bg-blue-50">
+              <Text className="text-xs font-medium text-blue-700">
+                {item.mtrl_category}
               </Text>
             </View>
-            <Text className="text-base font-bold text-black">
+            <Text className="text-sm font-bold text-blue-800">
               {formatCurrency(item.harga_jual)}/{item.satuan}
             </Text>
           </View>
+        </View>
+
+        <View className="ml-2">
+          <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
         </View>
       </View>
     </TouchableOpacity>
@@ -258,7 +273,7 @@ const CatalogScreen = () => {
       Alert.alert('Error', 'Jumlah tidak boleh kosong');
       return;
     }
-
+    // return;
     const cartItem = {
       ...selectedItem,
       jumlah: quantity,
@@ -278,27 +293,25 @@ const CatalogScreen = () => {
       {items.length > 0 && (
         <Animated.View
           className='absolute z-10 bottom-4 left-4 right-4'
-        // entering={FadeInUp.duration(300)}
-        // exiting={FadeOutDown.duration(300)}
         >
           <TouchableOpacity
-            activeOpacity={0.9}
-            className='flex flex-row items-center justify-between w-full p-3 shadow-lg bg-primary rounded-xl'
+            activeOpacity={0.8}
+            className='flex flex-row items-center justify-between w-full px-4 py-3 bg-blue-600 rounded-xl'
             style={{
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.25,
-              shadowRadius: 3.84,
-              elevation: 5,
+              shadowColor: '#2563EB',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.3,
+              shadowRadius: 8,
+              elevation: 6,
             }}
             onPress={() => router.push("/cart")}
           >
             <View className='flex flex-row items-center'>
-              <View className='items-center justify-center w-6 h-6 mr-2 bg-white rounded-full'>
-                <Text className='text-xs font-bold text-primary'>{items.length}</Text>
+              <View className='items-center justify-center w-6 h-6 mr-3 bg-white rounded-full'>
+                <Text className='text-xs font-bold text-blue-600'>{items.length}</Text>
               </View>
-              <Text className='text-sm font-bold text-white'>
-                {items.length} {items.length > 1 ? 'items' : 'item'} di keranjang
+              <Text className='text-sm font-semibold text-white'>
+                Lihat Keranjang
               </Text>
             </View>
 
@@ -306,8 +319,7 @@ const CatalogScreen = () => {
               <Text className='mr-2 text-sm font-semibold text-white'>
                 {formatCurrency(items.reduce((total, item) => total + item.subTotal, 0))}
               </Text>
-
-              <Feather name="chevron-right" size={20} color="white" />
+              <Feather name="shopping-cart" size={18} color="white" />
             </View>
           </TouchableOpacity>
         </Animated.View>
@@ -321,9 +333,9 @@ const CatalogScreen = () => {
         </View>
 
         {kategoriList && (
-          <View className="flex-row items-center mb-5">
+          <View className="mb-5">
             {kategoriListError ? (
-              <View className="p-4 mx-4 my-2 rounded-md">
+              <View className="p-4 mx-4 my-2 rounded-md bg-yellow-50">
                 <Text className="font-medium text-yellow-800">
                   Terjadi kesalahan pada Koneksi Anda, silahkan coba lagi.
                 </Text>
@@ -349,7 +361,12 @@ const CatalogScreen = () => {
               </Text>
             </View>
           ) : barangListLoading ? (
-            <Text>Loading...</Text>
+            <View className="items-center justify-center flex-1">
+              <View className="items-center justify-center flex-1">
+                <ActivityIndicator size="large" color="#3b82f6" />
+                <Text className="mt-2 text-gray-600">Loading...</Text>
+              </View>
+            </View>
           ) : allItems.length === 0 ? ( // Tambahkan pengecekan data kosong
             <Text className="text-center text-gray-500">Tidak ada barang</Text>
           ) : (
@@ -390,95 +407,123 @@ const CatalogScreen = () => {
         visible={modalVisible}
         onRequestClose={closeModal}
       >
-        <View className="flex-1 bg-black/30">
-          <Pressable className="flex-1" onPress={closeModal} />
+        <View className="justify-end flex-1 bg-black/50">
+          <Pressable className="absolute inset-0" onPress={closeModal} />
 
           <Animated.View
-            className="w-full px-6 pt-6 pb-8 bg-white rounded-t-3xl"
+            className="bg-white rounded-t-3xl max-h-[85%]"
             style={{
               transform: [{ translateY: slideAnim }],
               opacity: fadeAnim,
             }}
           >
-            <TouchableOpacity
-              onPress={closeModal}
-              className="absolute z-10 p-2 top-4 right-4"
-            >
-              <View className="items-center justify-center w-8 h-8 bg-gray-100 rounded-full">
-                <Text className="text-lg text-gray-500">×</Text>
-              </View>
-            </TouchableOpacity>
-
-            <View className="flex-row items-start mb-5">
-              <View className="items-center justify-center w-16 h-16 mr-4 bg-purple-100 rounded-xl">
-                <Text className="text-2xl">💎</Text>
-              </View>
-
-              <View className="flex-1">
-                <Text className="text-xl font-bold text-gray-900">{selectedItem.mtrl_name}</Text>
-                <Text className="text-sm text-gray-500">{selectedItem.mtrl_code}</Text>
-                <Text className="mt-1 text-sm font-medium text-gray-700">
-                  {formatCurrency(selectedItem.harga_jual)}/{selectedItem.satuan}
-                </Text>
-              </View>
+            {/* Header */}
+            <View className="flex-row items-center justify-between p-6 border-b border-gray-100">
+              <Text className="text-xl font-bold text-gray-900">Tambah ke Keranjang</Text>
+              <TouchableOpacity
+                onPress={closeModal}
+                className="p-2 -mr-2"
+              >
+                <Ionicons name="close" size={24} color="#6B7280" />
+              </TouchableOpacity>
             </View>
 
-            <View className="mb-6">
-              <Text className="mb-2 text-gray-700">Kategori: {selectedItem.mtrl_category}</Text>
+            <ScrollView className="p-6" showsVerticalScrollIndicator={false}>
+              {/* Product Info */}
+              <View className="flex-row items-start mb-6">
+                <View className="items-center justify-center w-16 h-16 mr-4 bg-blue-50 rounded-xl">
+                  <Ionicons name="cube-outline" size={28} color="#2563EB" />
+                </View>
 
-              <View className="mb-4">
-                <View className="flex-row items-center justify-between mb-3">
-                  <Text className="text-gray-700">Jumlah ({selectedItem.satuan})</Text>
-                  <View className="flex-row items-center w-1/2">
+                <View className="flex-1">
+                  <Text className="text-lg font-semibold text-gray-900" numberOfLines={2}>
+                    {selectedItem.mtrl_name}
+                  </Text>
+                  <Text className="mt-1 text-sm text-gray-500">{selectedItem.mtrl_code}</Text>
+                  <Text className="mt-2 text-base font-medium text-blue-600">
+                    {formatCurrency(selectedItem.harga_jual)}/{selectedItem.satuan}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Category */}
+              <View className="flex-row items-center p-3 mb-6 rounded-lg bg-gray-50">
+                <Ionicons name="pricetag-outline" size={18} color="#6B7280" />
+                <Text className="ml-2 text-gray-700">Kategori: {selectedItem.mtrl_category}</Text>
+              </View>
+
+              {/* Quantity Input */}
+              <View className="mb-6">
+                <Text className="mb-3 text-sm font-medium text-gray-700">Jumlah ({selectedItem.satuan})</Text>
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-row items-center border border-gray-300 rounded-lg">
                     <TouchableOpacity
-                      className="px-3 py-2 bg-gray-200 rounded-l-md"
+                      className="px-4 py-3 bg-gray-100"
                       onPress={handleDecrement}
                       disabled={quantity <= 0}
                     >
-                      <Text className={`${quantity <= 0 ? 'text-gray-400' : 'text-gray-700'}`}>-</Text>
+                      <Ionicons
+                        name="remove"
+                        size={20}
+                        color={quantity <= 0 ? "#9CA3AF" : "#374151"}
+                      />
                     </TouchableOpacity>
+
                     <TextInput
-                      className="flex-1 px-3 py-2 text-center text-gray-800 border-t border-b border-gray-300"
+                      className="w-16 px-3 py-3 text-lg font-semibold text-center text-gray-900"
                       value={quantity.toString()}
                       onChangeText={handleQuantityChange}
                       keyboardType="numeric"
                     />
+
                     <TouchableOpacity
-                      className="px-3 py-2 bg-gray-200 rounded-r-md"
+                      className="px-4 py-3 bg-gray-100"
                       onPress={handleIncrement}
                     >
-                      <Text className="text-gray-700">+</Text>
+                      <Ionicons name="add" size={20} color="#374151" />
                     </TouchableOpacity>
                   </View>
-                </View>
 
-                <View className="flex-row items-center justify-between mb-3">
-                  <Text className="text-gray-700">Diskon (%)</Text>
-                  <TextInput
-                    className="w-[73%] px-3 py-2 text-right text-gray-800 border border-gray-300 rounded-md"
-                    value={discount.toString()}
-                    onChangeText={handleDiscountChange}
-                    keyboardType="numeric"
-                    placeholder="0"
-                  />
-                </View>
-
-                <View className="flex-row items-center justify-between pt-3 mt-4 border-t border-gray-200">
-                  <Text className="text-lg font-medium text-gray-700">Sub Total</Text>
-                  <Text className="text-lg font-bold text-primary">
-                    {formatCurrency(selectedItem.subTotal)}
-                  </Text>
+                  <View className="items-end">
+                    <Text className="text-sm text-gray-600">Stok: {selectedItem.stock || "100"}</Text>
+                  </View>
                 </View>
               </View>
-            </View>
 
-            <Pressable
-              onPress={handleAddToCart}
-              className={`w-full py-3 rounded-lg ${quantity > 0 ? 'bg-primary' : 'bg-gray-300'}`}
-              disabled={quantity <= 0}
-            >
-              <Text className="font-bold text-center text-white">Tambahkan ke Keranjang</Text>
-            </Pressable>
+              {/* Discount Input */}
+              <View className="mb-6">
+                <Text className="mb-3 text-sm font-medium text-gray-700">Diskon (%)</Text>
+                <TextInput
+                  className="w-full px-4 py-3 text-gray-900 border border-gray-300 rounded-lg"
+                  value={discount.toString()}
+                  onChangeText={handleDiscountChange}
+                  keyboardType="numeric"
+                  placeholder="0"
+                />
+              </View>
+
+              {/* Subtotal */}
+              <View className="flex-row items-center justify-between p-4 mb-6 rounded-lg bg-blue-50">
+                <Text className="text-lg font-semibold text-gray-900">Sub Total</Text>
+                <Text className="text-lg font-bold text-blue-600">
+                  {formatCurrency(selectedItem.subTotal || 0)}
+                </Text>
+              </View>
+            </ScrollView>
+
+            {/* Add to Cart Button */}
+            <View className="p-6 border-t border-gray-100">
+              <TouchableOpacity
+                onPress={handleAddToCart}
+                className={`w-full py-4 rounded-xl justify-center items-center ${quantity > 0 ? 'bg-blue-600' : 'bg-gray-300'
+                  }`}
+                disabled={quantity <= 0}
+              >
+                <Text className="text-base font-semibold text-white">
+                  Tambahkan ke Keranjang
+                </Text>
+              </TouchableOpacity>
+            </View>
           </Animated.View>
         </View>
       </Modal>

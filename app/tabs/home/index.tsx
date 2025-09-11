@@ -19,7 +19,7 @@ import { StatusBar } from "expo-status-bar";
 import { useLastFiveTransaction } from "../../../hooks/useRiwayat";
 import { formatDateIndonesia } from "../../../utils/formatDate";
 import { useAuthStore } from "../../../store/authStore";
-
+import { Ionicons } from '@expo/vector-icons';
 
 export default function HomeScreen() {
   const width = getDeviceWidth();
@@ -114,7 +114,7 @@ export default function HomeScreen() {
           <View className="mt-7">
             <FlexRow className="items-center justify-between mb-5">
               <SectionTitle title="Recent Transaction" />
-              <Link href="/tabs/transactions" className="font-medium text-black">Show All</Link>
+              <Link href="/tabs/transactions" className="font-medium text-blue-600">Show All</Link>
             </FlexRow>
 
             {isLoadingTransaction ? (
@@ -123,34 +123,45 @@ export default function HomeScreen() {
               <Text className="text-red-500">Failed to load transactions</Text>
             ) : (
               transactions?.map((transaction: any) => (
-                <View key={transaction.outgoing_no} className="flex-row items-center p-4 mb-3 bg-white rounded-xl">
-                  <View className="items-center justify-center w-12 h-12 mr-3 rounded-lg bg-black/15">
-                    <Text className="text-xl">
-                      {transaction.payment_type === 'Point' ? '🏆' : '💵'}
-                    </Text>
+                <View key={transaction.outgoing_no} className="flex-row items-center p-4 mb-3 bg-white border border-gray-100 shadow-sm rounded-xl">
+                  <View className="items-center justify-center w-12 h-12 mr-3 rounded-lg"
+                    style={{ backgroundColor: '#353535' }}>
+                    {transaction.payment_type === 'Cash' ? (
+                      <Ionicons name="cash-outline" size={24} color="white" />
+                    ) : transaction.payment_type === 'Point' ? (
+                      <Ionicons name="trophy-outline" size={24} color="white" />
+                    ) : transaction.payment_type === 'Referral' ? (
+                      <Ionicons name="people-outline" size={24} color="white" />
+                    ) : (
+                      <Ionicons name="receipt-outline" size={24} color="white" />
+                    )}
                   </View>
 
                   <View className="flex-1">
-                    <Text className="text-lg font-semibold text-gray-800">
+                    <Text className="text-base font-semibold text-gray-800">
                       {transaction.outgoing_type}
                     </Text>
-                    <Text className="text-xs text-gray-400">
+                    <Text className="mt-1 text-xs text-gray-500">
                       {transaction.outgoing_date}
                     </Text>
-                    <Text className="text-xs text-gray-500">
+                    <Text className="mt-1 text-xs text-gray-400">
                       Kasir: {transaction.cashier}
                     </Text>
                   </View>
 
-                  <Text
-                    className={`text-lg font-medium ${transaction.trans_amount > 0 ? 'text-black' : 'text-red-500'
-                      }`}
-                  >
-                    {transaction.payment_type === 'Point'
-                      ? `${transaction.trans_payment} Points`
-                      : `Rp${transaction.trans_amount.toLocaleString('id-ID')}`
-                    }
-                  </Text>
+                  <View className="items-end">
+                    <Text
+                      className={`text-base font-semibold ${transaction.trans_amount > 0 ? 'text-green-600' : 'text-red-500'}`}
+                    >
+                      {transaction.payment_type === 'Point'
+                        ? `${transaction.trans_payment} Points`
+                        : `Rp${transaction.trans_amount.toLocaleString('id-ID')}`
+                      }
+                    </Text>
+                    <Text className="mt-1 text-xs text-gray-500">
+                      {transaction.payment_type}
+                    </Text>
+                  </View>
                 </View>
               ))
             )}

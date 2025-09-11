@@ -1,4 +1,4 @@
-export   const formatDate = (dateString) => {
+export   const formatDate = (dateString : string) => {
     const options = { day: 'numeric', month: 'long', year: 'numeric' };
     return new Date(dateString).toLocaleDateString('id-ID', options);
   };
@@ -28,3 +28,8 @@ export   const formatDate = (dateString) => {
 
 // Contoh penggunaan:
 // formatDate("2023-08-12") => "Jumat, 12 Agustus 2023"
+
+
+ export const simplyFormatDate = (date: Date) => {
+        return date.toISOString().split('T')[0]
+    }

@@ -14,7 +14,7 @@ const TransactionIdScreen = () => {
 
 
   const { data: transaction, isLoading, isError } = useTransactionDetail(user?.ware_code || '', id);
-
+  console.info(transaction);
   if (isLoading) {
     return (
       <SafeAreaView className="items-center justify-center flex-1">
@@ -59,7 +59,7 @@ const TransactionIdScreen = () => {
               <Ionicons name="calendar-outline" size={20} color="#4b5563" />
               <Text className="ml-2 text-gray-600">Tanggal</Text>
             </View>
-            {/* <Text className="font-medium text-gray-900">{[Tanggal dari API]}</Text> */}
+            <Text className="font-medium text-gray-900">{ }</Text>
           </View>
 
           <View className="flex-row items-center justify-between pb-3 mb-3 border-b border-gray-100">
