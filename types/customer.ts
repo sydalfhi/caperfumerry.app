@@ -2,7 +2,7 @@ export interface Customer {
   card_no: string;
   cust_id?: number;
   cust_name: string;
-  cust_nik: string;
+  cust_nik: any;
   ktp_address: string;
   current_address: string;
   city_code: string;

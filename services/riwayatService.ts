@@ -31,5 +31,6 @@ export const getTransactionDetail = async (params: {
       outgoing_no: params.outgoing_no
     }
   });
-  return response.data?.data;
+
+  return response;
 };

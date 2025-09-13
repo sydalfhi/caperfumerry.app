@@ -2,7 +2,7 @@
 
 
 
-import React from "react";
+import React, { use } from "react";
 import { View, ScrollView, Text, TouchableOpacity, ActivityIndicator } from "react-native";
 
 import Background from "../../../assets/image/Backround.svg";
@@ -33,6 +33,7 @@ export default function HomeScreen() {
   ];
 
   const { data: transactions, isLoading: isLoadingTransaction, isError: isErrorTransaction } = useLastFiveTransaction(user?.ware_code || '');
+  // const { data: pendapatan, isLoading: isLoadingPendapatan, isError: isErrorPendapatan } = usePendapatan(user?.ware_code || '');
 
   return (
     <ScrollView className="bg-white">

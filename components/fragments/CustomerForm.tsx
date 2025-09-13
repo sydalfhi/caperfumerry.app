@@ -1,7 +1,10 @@
+import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView } from 'react-native';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { Customer } from '../../types/customer';
+import BirthDatePicker from './DateInput';
+import { useAuthStore } from '../../store/authStore';
 
 // Validation schema
 const CustomerSchema = Yup.object().shape({
@@ -15,8 +18,6 @@ const CustomerSchema = Yup.object().shape({
         .required('KTP address is required'),
     current_address: Yup.string()
         .required('Current address is required'),
-    city_code: Yup.string()
-        .required('City code is required'),
     birth_date: Yup.string()
         .required('Birth date is required')
         .matches(/^\d{4}-\d{2}-\d{2}$/, 'Date format must be YYYY-MM-DD'),
@@ -40,25 +41,38 @@ type CustomerFormProps = {
 };
 
 const CustomerForm = ({ onSubmit, isLoading, initialValues }: CustomerFormProps) => {
+
+    const { user } = useAuthStore();
+
     const formik = useFormik({
         initialValues: {
+            reff_code: '',
+            create_by: parseInt(user?.id) || 0,
             cust_name: initialValues?.cust_name || '',
-            cust_nik: initialValues?.cust_nik || '',
+            cust_nik: initialValues?.cust_nik || '', // ← Simpan sebagai string
             ktp_address: initialValues?.ktp_address || '',
             current_address: initialValues?.current_address || '',
-            city_code: initialValues?.city_code || '',
             birth_date: initialValues?.birth_date || '',
             birth_place: initialValues?.birth_place || '',
             email: initialValues?.email || '',
             phone: initialValues?.phone || '',
             sex: initialValues?.sex || 'L',
+            city_code: '0',
+            agen_code: '0',
         },
+
         validationSchema: CustomerSchema,
         onSubmit: (values) => {
             const submissionData = {
                 ...values,
-                cust_nik: values.cust_nik.toString(),
+                agen_code: '0',
+                city_code: '0',
+                reff_code: '',
+                create_by: parseInt(user?.id) || 0
+
             };
+
+            // console.info(submissionData);
             onSubmit(submissionData);
         },
     });
@@ -66,20 +80,20 @@ const CustomerForm = ({ onSubmit, isLoading, initialValues }: CustomerFormProps)
     return (
         <ScrollView
             className="flex-1 bg-gray-100"
-            contentContainerStyle={{ padding: 16 }}
+            contentContainerStyle={{ padding: 16, paddingBottom: 250 }}
             keyboardShouldPersistTaps="handled"
         >
             <View className="p-4 bg-white rounded-lg shadow-sm">
                 {/* Full Name */}
                 <View className="mb-4">
-                    <Text className="mb-1 text-sm font-medium text-gray-700">Full Name</Text>
+                    <Text className="mb-1 text-sm font-medium text-gray-700">Nama Lengkap</Text>
                     <TextInput
                         className={`p-3 border rounded-lg ${formik.errors.cust_name && formik.touched.cust_name ? 'border-red-500' : 'border-gray-300'
                             }`}
                         onChangeText={formik.handleChange('cust_name')}
                         onBlur={formik.handleBlur('cust_name')}
                         value={formik.values.cust_name}
-                        placeholder="Enter full name"
+                        placeholder="Masukan Nama Lengkap"
                     />
                     {formik.errors.cust_name && formik.touched.cust_name && (
                         <Text className="mt-1 text-sm text-red-600">{formik.errors.cust_name}</Text>
@@ -95,7 +109,7 @@ const CustomerForm = ({ onSubmit, isLoading, initialValues }: CustomerFormProps)
                         onChangeText={formik.handleChange('cust_nik')}
                         onBlur={formik.handleBlur('cust_nik')}
                         value={formik.values.cust_nik}
-                        placeholder="Enter NIK (16 digits)"
+                        placeholder="Masukan NIK (16 digits)"
                         keyboardType="numeric"
                     />
                     {formik.errors.cust_nik && formik.touched.cust_nik && (
@@ -103,16 +117,16 @@ const CustomerForm = ({ onSubmit, isLoading, initialValues }: CustomerFormProps)
                     )}
                 </View>
 
-                {/* KTP Address */}
+                {/* KTP Alamat */}
                 <View className="mb-4">
-                    <Text className="mb-1 text-sm font-medium text-gray-700">KTP Address</Text>
+                    <Text className="mb-1 text-sm font-medium text-gray-700"> Alamat Sesuai KTP</Text>
                     <TextInput
                         className={`p-3 border rounded-lg ${formik.errors.ktp_address && formik.touched.ktp_address ? 'border-red-500' : 'border-gray-300'
                             }`}
                         onChangeText={formik.handleChange('ktp_address')}
                         onBlur={formik.handleBlur('ktp_address')}
                         value={formik.values.ktp_address}
-                        placeholder="Enter KTP address"
+                        placeholder="Masukan KTP "
                         multiline
                         numberOfLines={3}
                     />
@@ -121,16 +135,16 @@ const CustomerForm = ({ onSubmit, isLoading, initialValues }: CustomerFormProps)
                     )}
                 </View>
 
-                {/* Current Address */}
+                {/* Current Alamat */}
                 <View className="mb-4">
-                    <Text className="mb-1 text-sm font-medium text-gray-700">Current Address</Text>
+                    <Text className="mb-1 text-sm font-medium text-gray-700"> Alamat Sekarang</Text>
                     <TextInput
                         className={`p-3 border rounded-lg ${formik.errors.current_address && formik.touched.current_address ? 'border-red-500' : 'border-gray-300'
                             }`}
                         onChangeText={formik.handleChange('current_address')}
                         onBlur={formik.handleBlur('current_address')}
                         value={formik.values.current_address}
-                        placeholder="Enter current address"
+                        placeholder="Alamat Sekarang"
                         multiline
                         numberOfLines={3}
                     />
@@ -139,48 +153,21 @@ const CustomerForm = ({ onSubmit, isLoading, initialValues }: CustomerFormProps)
                     )}
                 </View>
 
-                {/* City Code */}
-                <View className="mb-4">
-                    <Text className="mb-1 text-sm font-medium text-gray-700">City Code</Text>
-                    <TextInput
-                        className={`p-3 border rounded-lg ${formik.errors.city_code && formik.touched.city_code ? 'border-red-500' : 'border-gray-300'
-                            }`}
-                        onChangeText={formik.handleChange('city_code')}
-                        onBlur={formik.handleBlur('city_code')}
-                        value={formik.values.city_code}
-                        placeholder="Enter city code (e.g., 35.78)"
-                    />
-                    {formik.errors.city_code && formik.touched.city_code && (
-                        <Text className="mt-1 text-sm text-red-600">{formik.errors.city_code}</Text>
-                    )}
-                </View>
 
                 {/* Birth Date */}
-                <View className="mb-4">
-                    <Text className="mb-1 text-sm font-medium text-gray-700">Birth Date</Text>
-                    <TextInput
-                        className={`p-3 border rounded-lg ${formik.errors.birth_date && formik.touched.birth_date ? 'border-red-500' : 'border-gray-300'
-                            }`}
-                        onChangeText={formik.handleChange('birth_date')}
-                        onBlur={formik.handleBlur('birth_date')}
-                        value={formik.values.birth_date}
-                        placeholder="YYYY-MM-DD"
-                    />
-                    {formik.errors.birth_date && formik.touched.birth_date && (
-                        <Text className="mt-1 text-sm text-red-600">{formik.errors.birth_date}</Text>
-                    )}
-                </View>
+                <BirthDatePicker formik={formik} />
+
 
                 {/* Birth Place */}
                 <View className="mb-4">
-                    <Text className="mb-1 text-sm font-medium text-gray-700">Birth Place</Text>
+                    <Text className="mb-1 text-sm font-medium text-gray-700">Tempat Lahir</Text>
                     <TextInput
                         className={`p-3 border rounded-lg ${formik.errors.birth_place && formik.touched.birth_place ? 'border-red-500' : 'border-gray-300'
                             }`}
                         onChangeText={formik.handleChange('birth_place')}
                         onBlur={formik.handleBlur('birth_place')}
                         value={formik.values.birth_place}
-                        placeholder="Enter birth place"
+                        placeholder="Masukan Tempat Lahir"
                     />
                     {formik.errors.birth_place && formik.touched.birth_place && (
                         <Text className="mt-1 text-sm text-red-600">{formik.errors.birth_place}</Text>
@@ -196,7 +183,7 @@ const CustomerForm = ({ onSubmit, isLoading, initialValues }: CustomerFormProps)
                         onChangeText={formik.handleChange('email')}
                         onBlur={formik.handleBlur('email')}
                         value={formik.values.email}
-                        placeholder="Enter email"
+                        placeholder="Masukan email"
                         keyboardType="email-address"
                         autoCapitalize="none"
                     />
@@ -207,14 +194,14 @@ const CustomerForm = ({ onSubmit, isLoading, initialValues }: CustomerFormProps)
 
                 {/* Phone */}
                 <View className="mb-4">
-                    <Text className="mb-1 text-sm font-medium text-gray-700">Phone Number</Text>
+                    <Text className="mb-1 text-sm font-medium text-gray-700">Nomor Hp</Text>
                     <TextInput
                         className={`p-3 border rounded-lg ${formik.errors.phone && formik.touched.phone ? 'border-red-500' : 'border-gray-300'
                             }`}
                         onChangeText={formik.handleChange('phone')}
                         onBlur={formik.handleBlur('phone')}
                         value={formik.values.phone}
-                        placeholder="Enter phone number"
+                        placeholder="Masukan Nomor Hp"
                         keyboardType="phone-pad"
                     />
                     {formik.errors.phone && formik.touched.phone && (
@@ -224,7 +211,7 @@ const CustomerForm = ({ onSubmit, isLoading, initialValues }: CustomerFormProps)
 
                 {/* Gender */}
                 <View className="mb-6">
-                    <Text className="mb-1 text-sm font-medium text-gray-700">Gender</Text>
+                    <Text className="mb-1 text-sm font-medium text-gray-700">Jenis Kelamin</Text>
                     <View className="flex-row space-x-4">
                         <TouchableOpacity
                             className={`flex-1 p-3 border rounded-lg items-center ${formik.values.sex === 'L' ? 'bg-blue-100 border-blue-500' : 'border-gray-300'

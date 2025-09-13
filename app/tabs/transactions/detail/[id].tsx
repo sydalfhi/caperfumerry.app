@@ -10,11 +10,9 @@ import { useAuthStore } from '../../../../store/authStore';
 const TransactionIdScreen = () => {
   const { id } = useLocalSearchParams();
   const { user } = useAuthStore();
-  // user?.ware_code || ''
-
 
   const { data: transaction, isLoading, isError } = useTransactionDetail(user?.ware_code || '', id);
-  console.info(transaction);
+
   if (isLoading) {
     return (
       <SafeAreaView className="items-center justify-center flex-1">
@@ -31,8 +29,8 @@ const TransactionIdScreen = () => {
     );
   }
 
-  // Calculate total
-  const total = transaction?.reduce((sum: number, item: any) => {
+  const header = transaction?.data?.header?.[0];
+  const total = transaction?.data?.detail?.reduce((sum: number, item: any) => {
     return sum + (item.price_sell * item.outgoing_qty);
   }, 0);
 
@@ -46,6 +44,7 @@ const TransactionIdScreen = () => {
 
         {/* Transaction Summary */}
         <View className="p-5 mb-6 bg-white shadow-sm rounded-xl">
+          {/* Nomor Transaksi */}
           <View className="flex-row items-center justify-between pb-3 mb-3 border-b border-gray-100">
             <View className="flex-row items-center">
               <Ionicons name="receipt-outline" size={20} color="#4b5563" />
@@ -54,22 +53,33 @@ const TransactionIdScreen = () => {
             <Text className="font-medium text-gray-900">{id}</Text>
           </View>
 
+          {/* Tanggal */}
           <View className="flex-row items-center justify-between pb-3 mb-3 border-b border-gray-100">
             <View className="flex-row items-center">
               <Ionicons name="calendar-outline" size={20} color="#4b5563" />
               <Text className="ml-2 text-gray-600">Tanggal</Text>
             </View>
-            <Text className="font-medium text-gray-900">{ }</Text>
+            <Text className="font-medium text-gray-900">{header?.outgoing_date}</Text>
           </View>
 
+          {/* Kasir */}
           <View className="flex-row items-center justify-between pb-3 mb-3 border-b border-gray-100">
             <View className="flex-row items-center">
               <Ionicons name="person-outline" size={20} color="#4b5563" />
               <Text className="ml-2 text-gray-600">Kasir</Text>
             </View>
-            {/* <Text className="font-medium text-gray-900">{[Kasir dari API]}</Text> */}
+            <Text className="font-medium text-gray-900">{header?.cashier}</Text>
           </View>
 
+          <View className="flex-row items-center justify-between pb-3 mb-3 border-b border-gray-100">
+            <View className="flex-row items-center">
+              <Ionicons name="person-outline" size={20} color="#4b5563" />
+              <Text className="ml-2 text-gray-600">Customer</Text>
+            </View>
+            <Text className="font-medium text-gray-900">{header?.customer}</Text>
+          </View>
+
+          {/* Total */}
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center">
               <Ionicons name="card-outline" size={20} color="#4b5563" />
@@ -84,10 +94,10 @@ const TransactionIdScreen = () => {
         {/* Items List */}
         <Text className="mb-3 text-lg font-semibold text-gray-900">Daftar Item</Text>
         <View className="mb-6 bg-white shadow-sm rounded-xl">
-          {transaction?.map((item: any, index: number) => (
+          {transaction?.data?.detail?.map((item: any, index: number) => (
             <View
               key={index}
-              className={`p-4 ${index !== transaction.length - 1 ? 'border-b border-gray-100' : ''}`}
+              className={`p-4 ${index !== transaction.data.detail.length - 1 ? 'border-b border-gray-100' : ''}`}
             >
               <View className="flex-row justify-between mb-2">
                 <Text className="font-medium text-gray-900">{item.mtrl_name}</Text>
@@ -107,12 +117,35 @@ const TransactionIdScreen = () => {
           ))}
         </View>
 
-        {/* Payment Information */}
+        {/* Free Items */}
+        {transaction?.data?.free?.length > 0 && (
+          <>
+            <Text className="mb-3 text-lg font-semibold text-gray-900">Bonus / Gratis</Text>
+            <View className="mb-6 bg-white shadow-sm rounded-xl">
+              {transaction.data.free.map((item: any, index: number) => (
+                <View
+                  key={index}
+                  className={`p-4 ${index !== transaction.data.free.length - 1 ? 'border-b border-gray-100' : ''}`}
+                >
+                  <View className="flex-row justify-between mb-2">
+                    <Text className="font-medium text-gray-900">{item.mtrl_name}</Text>
+                    <Text className="font-medium text-green-600">Gratis</Text>
+                  </View>
+                  <Text className="text-sm text-gray-500">
+                    {item.outgoing_qty} {item.unit_code}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </>
+        )}
+
+        {/* Payment Info */}
         <Text className="mb-3 text-lg font-semibold text-gray-900">Pembayaran</Text>
-        <View className="p-5 bg-white shadow-sm rounded-xl">
+        <View className="p-5 mb-6 bg-white shadow-sm rounded-xl">
           <View className="flex-row items-center justify-between pb-3 mb-3 border-b border-gray-100">
             <Text className="text-gray-600">Metode Pembayaran</Text>
-            <Text className="font-medium text-gray-900"></Text>
+            <Text className="font-medium text-gray-900">{header?.outgoing_type}</Text>
           </View>
 
           <View className="flex-row items-center justify-between">
@@ -120,6 +153,19 @@ const TransactionIdScreen = () => {
             <View className="px-3 py-1 bg-green-100 rounded-full">
               <Text className="text-sm font-medium text-green-800">Berhasil</Text>
             </View>
+          </View>
+        </View>
+
+        {/* Optional: Customer Info */}
+        <View className="p-5 mb-6 bg-white shadow-sm rounded-xl">
+          <Text className="mb-3 text-lg font-semibold text-gray-900">Pelanggan</Text>
+          <View className="flex-row items-center justify-between pb-3 mb-3 border-b border-gray-100">
+            <Text className="text-gray-600">Nama</Text>
+            <Text className="font-medium text-gray-900">{header?.customer}</Text>
+          </View>
+          <View className="flex-row items-center justify-between">
+            <Text className="text-gray-600">Point Sekarang</Text>
+            <Text className="font-medium text-gray-900">{header?.point_customer}</Text>
           </View>
         </View>
       </ScrollView>
