@@ -39,7 +39,6 @@ export default function WelcomeScreen() {
   }, [versionApp]);
 
 
-  console.info(needsUpdate);
 
 
 

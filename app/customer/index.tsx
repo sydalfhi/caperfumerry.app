@@ -48,9 +48,13 @@ const CustomerScreen = () => {
             activeOpacity={0.7}
         >
             <View className="flex-row items-center p-4">
-                <View className={`w-12 h-12 rounded-full ${getAvatarColor(item.cust_name)} items-center justify-center mr-4`}>
+                <View
+                    className={`w-12 h-12 rounded-md items-center justify-center mr-4 ${item.sex === 'L' ? 'bg-blue-500' : 'bg-pink-500'
+                        }`}
+                >
                     <Text className="text-lg font-bold text-white">{getInitials(item.cust_name)}</Text>
                 </View>
+
                 <View className="flex-1">
                     <Text className="text-lg font-semibold text-gray-800">{item.cust_name}</Text>
                     <Text className="text-gray-500">{item.phone}</Text>

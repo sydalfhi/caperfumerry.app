@@ -16,6 +16,7 @@ const ReceiptsScreen = () => {
 
   const { data: receiptData, isLoading, isError } = useTransactionDetail(user?.ware_code || '', id);
 
+
   // Handle loading and error states
   if (isLoading) {
     return (

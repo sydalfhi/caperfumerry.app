@@ -16,7 +16,7 @@ export const getCustomers = async (
     card_no = '',
     cust_name = '',
     page = 1,
-    limit = 20,
+    limit = 100,
   } = params;
 
   try {
@@ -82,7 +82,7 @@ export const createCustomer = async (customerData: Omit<Customer, 'cust_id'>) =>
 
 
 export const updateCustomer = async (cust_id: number, customerData: Partial<Customer>) => {
-  const response = await api.put(`${API_VERSION}/customer/${cust_id}`, customerData);
+  const response = await api.put(`${API_VERSION}/customer/update-customer/${cust_id}`, customerData);
   return response.data;
 };
 

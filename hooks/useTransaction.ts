@@ -1,7 +1,8 @@
 // src/hooks/useTransaction.ts
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import api, { API_VERSION } from '../lib/axios';
 import { FreeItemsType } from '../types/FreeItemsType';
+import { getTodayTransaction } from '../services/transactionService';
 
 interface TransactionItem {
   mtrl_code_detail: string;
@@ -32,7 +33,6 @@ export const useTransaction = (wareCode: string) => {
   return useMutation<TransactionResponse, Error, TransactionData>({
     mutationFn: async (transactionData) => {
       
-      console.info(transactionData);
       const response = await api.post(
         `${API_VERSION}/transaksi/create-transaksi?ware_code=${wareCode}`,
         transactionData,
@@ -54,5 +54,21 @@ export const useTransaction = (wareCode: string) => {
     onError: (error) => {
       console.error('Transaction error:', error);
     },
+  });
+};
+
+type UseTodayTransactionProps = {
+  wareCode: string;
+  enabled?: boolean; // optional: bisa dipakai untuk kontrol kapan query dijalankan
+};
+
+export const useTodayTransaction = ({ wareCode, enabled = true }: UseTodayTransactionProps) => {
+
+  
+  return useQuery({
+    queryKey: ['today-transaction', wareCode],
+    queryFn: () => getTodayTransaction({ wareCode }),
+    enabled: !!wareCode && enabled, // pastikan wareCode ada
+    select: (res) => res.data, // optional: ambil hanya data-nya
   });
 };

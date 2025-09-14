@@ -52,11 +52,11 @@ const SettingScreen = () => {
                         <Text className="text-gray-500">Warehouse: {user?.ware_code || '-'}</Text>
                     </View>
                 </View>
-
+                {/* 
                 <View className="flex-row justify-between py-3 border-t border-gray-100">
                     <Text className="text-gray-600">User ID</Text>
                     <Text className="font-medium text-gray-800">{user?.id || '-'}</Text>
-                </View>
+                </View> */}
             </View>
 
             {/* App Info Section */}
