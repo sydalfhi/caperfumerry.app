@@ -1,6 +1,6 @@
 // app/welcome.tsx
-import React from 'react';
-import { View, Text, Pressable, Image } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, Pressable, Image, Alert, Linking, TouchableOpacity, Modal } from 'react-native';
 import { useRouter } from 'expo-router';
 import parfume from "../assets/image/perfume.png";
 import slice from "../assets/image/slice.png";
@@ -11,17 +11,96 @@ import Bintangthree from "../assets/icon/Bintangthree.svg";
 import Bintangfourth from "../assets/icon/Bintangfourth.svg";
 import Bintangfive from "../assets/icon/Bintangfive.svg";
 import { useAuthStore } from '../store/authStore';
+import { useLastVersionApp } from '../hooks/useLastVersionApp';
+import { localVersionApp } from '../constants/versi';
 export default function WelcomeScreen() {
   const router = useRouter();
 
   const { user } = useAuthStore();
 
+
+
   const handleContinue = () => {
     router.replace(user ? '/tabs/home' : '/(auth)/login');
   };
 
+  const { data: versionApp, isLoading, isError } = useLastVersionApp();
+  const [needsUpdate, setNeedsUpdate] = useState(false);
+
+  useEffect(() => {
+    if (versionApp?.data) {
+
+      if (versionApp?.data.response[0].versi_app == localVersionApp) {
+        setNeedsUpdate(false);
+      } else {
+        setNeedsUpdate(true);
+      }
+    }
+  }, [versionApp]);
+
+
+
+
+
+  const ForceUpdateModal = ({ visible }) => {
+    const handleUpdate = () => {
+      const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.syadalfhi.ca_original_react';
+      Linking.openURL(playStoreUrl).catch(() => {
+        Alert.alert('Gagal membuka Play Store', 'Silakan coba lagi nanti.');
+      });
+    };
+
+    return (
+      <Modal
+        visible={visible}
+        transparent={true}
+        animationType="fade"
+        statusBarTranslucent={true}
+        onRequestClose={() => { }} // Nonaktifkan tombol back
+      >
+        <View className="items-center justify-center flex-1 px-6 bg-black/70">
+          <View className="w-full max-w-md p-6 bg-white shadow-2xl rounded-2xl">
+            {/* Icon */}
+            <View className="items-center mb-4">
+              <Text className="mb-3 text-4xl">🚀</Text>
+            </View>
+
+            {/* Title */}
+            <Text className="mb-4 text-2xl font-bold text-center text-gray-900">
+              Update Diperlukan
+            </Text>
+
+            {/* Message */}
+            <Text className="mb-6 text-base leading-6 text-center text-gray-600">
+              Versi baru aplikasi telah tersedia.
+              {'\n'}
+              Anda harus memperbarui untuk melanjutkan menggunakan aplikasi.
+            </Text>
+
+            {/* Update Button */}
+            <TouchableOpacity
+              onPress={handleUpdate}
+              className="py-4 mb-2 bg-blue-600 rounded-xl"
+              activeOpacity={0.8}
+            >
+              <Text className="text-base font-semibold text-center text-white">
+                Update Sekarang
+              </Text>
+            </TouchableOpacity>
+
+            {/* Warning Text */}
+            <Text className="mt-2 text-xs text-center text-red-500">
+              Tidak dapat melanjutkan tanpa update
+            </Text>
+          </View>
+        </View>
+      </Modal>
+    );
+  };
+
   return (
     <View className="relative items-center flex-1 bg-black juctify-center">
+      <ForceUpdateModal visible={needsUpdate} />
       <Ca
         width={34}
         height={33}
@@ -92,4 +171,9 @@ export default function WelcomeScreen() {
       </Pressable>
     </View>
   );
+
+
+
 }
+
+

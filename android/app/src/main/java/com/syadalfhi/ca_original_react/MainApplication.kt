@@ -1,4 +1,4 @@
-package com.caoriginalreact
+package com.syadalfhi.ca_original_react
 
 import android.app.Application
 import android.content.res.Configuration

@@ -2,7 +2,7 @@
 
 
 
-import React from "react";
+import React, { use } from "react";
 import { View, ScrollView, Text, TouchableOpacity, ActivityIndicator } from "react-native";
 
 import Background from "../../../assets/image/Backround.svg";
@@ -20,6 +20,7 @@ import { useLastFiveTransaction } from "../../../hooks/useRiwayat";
 import { formatDateIndonesia } from "../../../utils/formatDate";
 import { useAuthStore } from "../../../store/authStore";
 import { Ionicons } from '@expo/vector-icons';
+import { useTodayTransaction } from "../../../hooks/useTransaction";
 
 export default function HomeScreen() {
   const width = getDeviceWidth();
@@ -33,6 +34,19 @@ export default function HomeScreen() {
   ];
 
   const { data: transactions, isLoading: isLoadingTransaction, isError: isErrorTransaction } = useLastFiveTransaction(user?.ware_code || '');
+  const { data: pendapatan, isLoading: isLoadingPendapatan, isError: isErrorPendapatan } = useTodayTransaction({
+    wareCode: user?.ware_code || '',
+  });
+
+  const transaksiHariIni = pendapatan?.data?.[0];
+
+  const transAmount = transaksiHariIni?.trans_amount ?? 0;
+  const totalTrans = transaksiHariIni?.total_trans ?? 0;
+
+  // Format rupiah
+  const formatRupiah = (value: number) =>
+    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(value);
+
 
   return (
     <ScrollView className="bg-white">
@@ -44,7 +58,7 @@ export default function HomeScreen() {
           <View className="absolute top-20 left-1/2 -translate-x-1/2  z-[100] w-[100vw] px-8 py-2 bg-red-500/0 ">
 
             <FlexRow className="relative items-center justify-between">
-              <Menu className="" width={27} height={27} />
+              {/* <Menu className="" width={27} height={27} /> */}
 
               <Text className="font-medium text-white">
                 {formatDateIndonesia(new Date().toISOString())}
@@ -63,18 +77,22 @@ export default function HomeScreen() {
           <View className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-[100vw] h-[340px] backdrop-blur-3xl"></View>
           <View className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-[350px] h-[300px] bg-red-500/0">
             <View className="relative flex flex-col items-center justify-center w-full h-full">
-              <Text className="text-lg text-center text-white ">Today's Income (Rp)</Text>
-              <Text className="mt-4 text-5xl font-black text-center text-white">Rp 15.759.360</Text>
-              <View className="flex-row items-center justify-around w-full mt-6">
-                <View className="flex-row items-center justify-center gap-3 p-2 bg-white/40">
-                  <Text className="text-white ">Product Sold</Text>
-                  <Text className="text-xl font-bold text-white">360</Text>
-                </View>
-                <View className="flex-row items-center justify-center gap-3 p-2 bg-white/40">
-                  <Text className="text-white ">Customer</Text>
-                  <Text className="text-xl font-bold text-white">120</Text>
-                </View>
-              </View>
+              <Text className="mb-2 text-lg font-semibold text-center text-white">Today's Income (Rp)</Text>
+
+              {isLoadingPendapatan ? (
+                <Text className="mt-4 text-2xl text-white">Loading...</Text>
+              ) : isErrorPendapatan ? (
+                <Text className="mt-4 text-2xl text-red-400">Error fetching data</Text>
+              ) : (
+                <>
+                  <Text className="mt-2 text-5xl font-extrabold text-center text-white">{formatRupiah(transAmount)}</Text>
+
+                  <View className="px-4 py-3 mt-6 bg-white/20 rounded-xl">
+                    <Text className="mb-1 text-sm text-center text-white">Product Sold</Text>
+                    <Text className="text-2xl font-bold text-center text-white">{totalTrans}</Text>
+                  </View>
+                </>
+              )}
             </View>
 
           </View>

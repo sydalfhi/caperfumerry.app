@@ -1,4 +1,6 @@
 // app/customer/[id]/index.tsx
+import React from 'react';
+
 import { View, Text, ActivityIndicator, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +22,7 @@ const CustomerFormScreen = () => {
     const customer = data?.response?.[0];
 
     const handleSubmit = (formData: any) => {
+
         if (isUpdate) {
             update(
                 { id: Number(id), data: formData },
@@ -34,8 +37,21 @@ const CustomerFormScreen = () => {
             );
         } else {
             create(formData, {
+
                 onSuccess: () => {
-                    router.back();
+                    Alert.alert(
+                        'Sukses',
+                        'Data berhasil ditambahkan',
+                        [
+                            {
+                                text: 'OK',
+                                onPress: () => {
+                                    router.back(); // Baru balik setelah user tekan OK
+                                }
+                            }
+                        ],
+                        { cancelable: false }
+                    );
                 },
                 onError: (error) => {
                     Alert.alert('Error', error.message);

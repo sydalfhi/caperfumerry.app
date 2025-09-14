@@ -5,11 +5,11 @@ import { StatusBar } from 'expo-status-bar';
 import { useAuthStore } from '../../../store/authStore';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { localVersionApp } from '../../../constants/versi';
 
 const SettingScreen = () => {
     const { user, clearAuth } = useAuthStore();
     const router = useRouter();
-    const appVersion = "1.0.0"; // Ganti dengan versi aplikasi yang sesuai
 
     const handleLogout = () => {
         Alert.alert(
@@ -52,18 +52,18 @@ const SettingScreen = () => {
                         <Text className="text-gray-500">Warehouse: {user?.ware_code || '-'}</Text>
                     </View>
                 </View>
-
+                {/* 
                 <View className="flex-row justify-between py-3 border-t border-gray-100">
                     <Text className="text-gray-600">User ID</Text>
                     <Text className="font-medium text-gray-800">{user?.id || '-'}</Text>
-                </View>
+                </View> */}
             </View>
 
             {/* App Info Section */}
             <View className="p-6 mx-4 my-2 bg-white shadow-sm rounded-xl">
                 <View className="flex-row justify-between py-3">
                     <Text className="text-gray-600">App Version</Text>
-                    <Text className="font-medium text-gray-800">{appVersion}</Text>
+                    <Text className="font-medium text-gray-800">{localVersionApp}</Text>
                 </View>
                 <View className="flex-row justify-between py-3 border-t border-gray-100">
                     <Text className="text-gray-600">Build Number</Text>
@@ -81,9 +81,9 @@ const SettingScreen = () => {
             </TouchableOpacity>
 
             {/* Footer */}
-            <View className="justify-end flex-1 pb-6">
-                <Text className="text-center text-gray-400">© 2023 Your Company Name</Text>
-            </View>
+            {/* <View className="justify-end flex-1 pb-6"> */}
+            {/* <Text className="text-center text-gray-400">© 2023 Your Company Name</Text> */}
+            {/* </View> */}
         </SafeAreaView>
     );
 };

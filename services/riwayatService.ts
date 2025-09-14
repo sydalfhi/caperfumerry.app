@@ -25,11 +25,14 @@ export const getTransactionDetail = async (params: {
   outgoing_no: string;
 }) => {
 
+
   const response = await api.get(`${API_VERSION}/transaksi/detail-riwayat-transaksi`, {
     params: {
       ware_code: params.wareCode,
       outgoing_no: params.outgoing_no
     }
   });
-  return response.data?.data;
+
+
+  return response;
 };

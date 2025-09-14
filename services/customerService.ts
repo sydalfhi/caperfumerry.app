@@ -16,7 +16,7 @@ export const getCustomers = async (
     card_no = '',
     cust_name = '',
     page = 1,
-    limit = 20,
+    limit = 100,
   } = params;
 
   try {
@@ -34,7 +34,7 @@ export const getCustomers = async (
     );
     return response.data;
   } catch (error) {
-    console.error('Failed to fetch customers:', error);
+    console.error('Failed to fetch customer:', error);
     throw error;
   }
 };
@@ -57,12 +57,32 @@ export const getCustomerById = async (cust_id: string) => {
 
 
 export const createCustomer = async (customerData: Omit<Customer, 'cust_id'>) => {
-  const response = await api.post(`${API_VERSION}/customers`, customerData);
-  return response.data;
+  try {
+    const response = await api.post(`${API_VERSION}/customer/create-customer`, customerData);
+    return response.data;
+  } catch (error: any) {
+    // Log semua informasi error
+    console.error('API Error:', error);
+
+    // Kalau error dari Axios, tampilkan response-nya juga
+    if (error.response) {
+      console.error('Response data:', error.response.data);
+      console.error('Status:', error.response.status);
+      console.error('Headers:', error.response.headers);
+    } else if (error.request) {
+      console.error('No response received:', error.request);
+    } else {
+      console.error('Error message:', error.message);
+    }
+
+    // Optional: throw lagi biar bisa ditangani di komponen yang pakai fungsi ini
+    throw error;
+  }
 };
 
+
 export const updateCustomer = async (cust_id: number, customerData: Partial<Customer>) => {
-  const response = await api.put(`${API_VERSION}/customers/${cust_id}`, customerData);
+  const response = await api.put(`${API_VERSION}/customer/update-customer/${cust_id}`, customerData);
   return response.data;
 };
 

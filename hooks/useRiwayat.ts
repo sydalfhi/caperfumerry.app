@@ -22,6 +22,7 @@ export const useRiwayat = (wareCode: string ,) => {
 
 
 export const useTransactionDetail = (wareCode: string,transactionId: string) => {  
+
   return useQuery({
     queryKey: ['transactionDetail', wareCode, transactionId],
     queryFn: () => getTransactionDetail({

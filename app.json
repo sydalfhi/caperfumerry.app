@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "ca_original_react",
-    "slug": "ca_original_react",
+    "name": "CA Perfumary",
+    "slug": "ca_perfumary",
     "scheme": "ca_perfumary",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -22,7 +22,12 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.syadalfhi.ca_original_react"
+      "package": "com.syadalfhi.ca_original_react",
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE"
+      ],
+      "usesCleartextTraffic": true
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -30,6 +35,12 @@
     },
     "plugins": [
       "expo-router"
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "9c9b29de-6a2a-4821-a6d4-b8d6a3a676f8"
+      }
+    }
   }
 }

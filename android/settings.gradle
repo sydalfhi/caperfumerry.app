@@ -31,7 +31,7 @@ extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
 }
 expoAutolinking.useExpoModules()
 
-rootProject.name = 'caoriginalreact'
+rootProject.name = 'ca_original_react'
 
 expoAutolinking.useExpoVersionCatalog()
 
