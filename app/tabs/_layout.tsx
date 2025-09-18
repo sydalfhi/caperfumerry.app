@@ -32,10 +32,10 @@ export default function LayoutTabs() {
                 iconName = focused ? "home" : "home-outline";
                 break;
               case "catalog":
-                iconName = focused ? "grid" : "grid-outline";
+                iconName = focused ? "swap-vertical" : "swap-vertical-outline";
                 break;
               case "transactions":
-                iconName = focused ? "swap-vertical" : "swap-vertical-outline";
+                iconName = focused ? "list" : "list-outline";
                 break;
               case "setting":
                 iconName = focused ? "settings" : "settings-outline";
@@ -48,10 +48,21 @@ export default function LayoutTabs() {
           },
         })}
       >
-        <Tabs.Screen name="home" />
-        <Tabs.Screen name="catalog" />
-        <Tabs.Screen name="transactions" />
-        <Tabs.Screen name="setting" />
+        <Tabs.Screen
+          name="home"
+        />
+        <Tabs.Screen
+          name="catalog"
+          options={{ tabBarLabel: "Transaksi" }}
+        />
+        <Tabs.Screen
+          name="transactions"
+          options={{ tabBarLabel: "Riwayat" }}
+        />
+        <Tabs.Screen
+          name="setting"
+        />
+
       </Tabs>
     </>
   );

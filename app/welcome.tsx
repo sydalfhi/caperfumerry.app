@@ -25,11 +25,12 @@ export default function WelcomeScreen() {
   };
 
   const { data: versionApp, isLoading, isError } = useLastVersionApp();
+  // console.log("🚀 ~ WelcomeScreen ~ versionApp:", versionApp)
   const [needsUpdate, setNeedsUpdate] = useState(false);
 
   useEffect(() => {
     if (versionApp?.data) {
-
+      // alert(versionApp?.data.response[0].versi_app);
       if (versionApp?.data.response[0].versi_app == localVersionApp) {
         setNeedsUpdate(false);
       } else {
@@ -158,10 +159,9 @@ export default function WelcomeScreen() {
 
       <Image source={parfume} width={302} height={325} className='mt-14' />
       <Image source={slice} width={377} height={400} className='absolute top-0 left-0 right-0' />
-      <Text className='text-white w-[300px] text-lg font-semibold -mt-10'>Hello There</Text>
-      <Text className='text-white w-[300px] font-black text-5xl'>Welcome back.</Text>
-      <Text className='text-white w-[300px]'>sinta let's do our best and achieve the best sales
-        today with us.</Text>
+      <Text className='text-white w-[300px] text-lg font-semibold -mt-10'>Salfasoft POS</Text>
+      <Text className='text-white w-[300px] font-black text-5xl'>CA PERFUMERRY</Text>
+      <Text className='text-white w-[300px]'>Apikasi POS lengkap untuk CA Perfumerry</Text>
       <Image source={slice} width={377} height={400} className='absolute bottom-0 left-0 right-0 rotate-180' />
 
       <Pressable

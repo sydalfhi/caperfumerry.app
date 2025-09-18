@@ -3,12 +3,12 @@ import axios from 'axios';
 export const API_VERSION = '/restapi_android/v1';
 
 const api = axios.create({
-  baseURL: 'http://cadev.salfasoft.com',
+  baseURL: 'https://cadev.salfasoft.com',
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
-    'X-Username': 'ca_kasir_user',
-    'X-Password': 'ca_kasir_password',
+    // 'X-Username': 'ca_kasir_user',
+    // 'X-Password': 'ca_kasir_password',
   },
 });
 
@@ -26,11 +26,16 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.code === 'ECONNABORTED') {
-      console.error('Request timeout');
+    // console.error('API ERROR', error.message);
+    if (error.response) {
+      console.error('Status:', error.response.status);
+      // console.error('Data:', error.response.data);
+    } else if (error.request) {
+      // console.error('No response received:', error.request);
     }
     return Promise.reject(error);
   }
 );
+
 
 export default api;

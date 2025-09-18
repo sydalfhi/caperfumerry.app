@@ -155,7 +155,7 @@ const ReceiptsScreen = () => {
             <>
               <View className="h-px mx-6 bg-gray-200" />
               <View className="p-6">
-                <Text className="mb-4 text-lg font-bold text-green-600">Free Items</Text>
+                <Text className="mb-4 text-lg font-bold text-green-600">Item Gratis</Text>
                 {free.map((item, index) => (
                   <View
                     key={`free-${item.mtrl_code}-${index}`}
@@ -163,7 +163,7 @@ const ReceiptsScreen = () => {
                   >
                     <View className="flex-row justify-between mb-1">
                       <Text className="font-medium text-gray-800">{item.mtrl_name}</Text>
-                      <Text className="font-medium text-green-600">FREE</Text>
+                      <Text className="font-medium text-green-600">Gratis</Text>
                     </View>
                     <View className="flex-row justify-between">
                       <Text className="text-sm text-gray-500">
@@ -276,25 +276,31 @@ const printReceiptHTML = async ({
   id,
 }) => {
   const formatDate = () => {
-    const options = {
-      weekday: 'short',
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    };
-
     if (header.outgoing_date) {
       const date = new Date(header.outgoing_date);
-      return date.toLocaleDateString('en-US', options);
+      // Format: DD/MM/YYYYHH:MM (tanpa spasi antara tanggal dan waktu)
+      const day = String(date.getDate()).padStart(2, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const year = date.getFullYear();
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+
+      return `${day}/${month}/${year}${hours}:${minutes}`;
     }
 
-    return new Date().toLocaleDateString('en-US', options);
+    // Default format jika tidak ada tanggal
+    const now = new Date();
+    const day = String(now.getDate()).padStart(2, '0');
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const year = now.getFullYear();
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+
+    return `${day}/${month}/${year}${hours}:${minutes}`;
   };
 
   const formatRupiah = (num) =>
-    'Rp ' + Number(num).toLocaleString('id-ID');
+    Number(num).toLocaleString('id-ID');
 
   const html = `
     <html>
@@ -310,11 +316,11 @@ const printReceiptHTML = async ({
           }
           .header {
             text-align: center;
-            margin-bottom: 10px;
+            margin-bottom: 5px;
           }
           .divider {
             border-top: 1px dashed #000;
-            margin: 10px 0;
+            margin: 8px 0;
           }
           table {
             width: 100%;
@@ -332,8 +338,8 @@ const printReceiptHTML = async ({
           .bold {
             font-weight: bold;
           }
-          .mt-10 {
-            margin-top: 10px;
+          .mt-5 {
+            margin-top: 5px;
           }
           .mb-5 {
             margin-bottom: 5px;
@@ -348,22 +354,35 @@ const printReceiptHTML = async ({
           .free-item {
             color: green;
           }
+          .store-name {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 2px;
+          }
+          .brand-name {
+            font-size: 10px;
+            margin-bottom: 2px;
+          }
+          .since {
+            font-size: 9px;
+            margin-bottom: 5px;
+          }
+            .store-logo {
+            margin-bottom: 15px;
+            }
         </style>
       </head>
       <body>
         <div class="header">
-          <h2 style="margin:0;">MY SHOP</h2>
-          <p style="margin:2px 0;">Jl. Contoh No. 123, Kota Anda</p>
-          <p style="margin:2px 0;">Telp: (021) 123-4567</p>
-          
+      <img src="https://i.ibb.co.com/xVBX8Sb/logo-struk.png" width="100%"  alt="C/A Perfumery" class="store-logo "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   >
           <table>
             <tr>
-              <td class="text-left">No. Transaksi:</td>
-              <td class="text-right bold">${id}</td>
+              <td class="text-left">No</td>
+              <td class="text-left">:${id || 'T10425090018'}</td>
             </tr>
             <tr>
-              <td class="text-left">Tanggal:</td>
-              <td class="text-right bold">${formatDate()}</td>
+              <td class="text-left">Waktu Transaksi</td>
+              <td class="text-left">:${formatDate()}</td>
             </tr>
           </table>
         </div>
@@ -372,33 +391,27 @@ const printReceiptHTML = async ({
 
         <table>
           <tr>
-            <td class="text-left">Kasir:</td>
-            <td class="text-right bold">${header.cashier || ware_code}</td>
+            <td class="text-left">Toko</td>
+            <td class="text-left">:${header.store || 'TOKO KALASAN (RK)'}</td>
           </tr>
           <tr>
-            <td class="text-left">Customer:</td>
-            <td class="text-right bold">${header.customer || 'N/A'}</td>
-          </tr>
-          <tr>
-            <td class="text-left">Tipe Transaksi:</td>
-            <td class="text-right bold">${header.outgoing_type || 'N/A'}</td>
+            <td class="text-left">Pelanggan</td>
+            <td class="text-left">:${header.customer || 'Imamul haroki'}</td>
           </tr>
         </table>
 
         <div class="divider"></div>
-
-        <p class="text-center bold">ITEMS PURCHASED</p>
 
         ${detail
       .map(
         (item) => `
               <table>
                 <tr>
-                  <td class="text-left bold">${item.mtrl_name}</td>
-                  <td class="text-right bold">${formatRupiah((item.price_sell || 0) * (item.outgoing_qty || 0) - (item.discount || 0))}</td>
+                  <td class="text-left">${item.mtrl_name || '1 mL BACCARAT ROUGE'}</td>
+                  <td class="text-right">${formatRupiah((item.price_sell || 0) * (item.outgoing_qty || 0) - (item.discount || 0))}</td>
                 </tr>
                 <tr>
-                  <td class="text-left item-details">${item.outgoing_qty} ${item.unit_code} × ${formatRupiah(item.price_sell)}</td>
+                  <td class="text-left item-details">${item.outgoing_qty || 1} ${item.unit_code || 'mL'} × ${formatRupiah(item.price_sell || 7000)}</td>
                   ${item.discount > 0 ?
             `<td class="text-right item-details discount">-${formatRupiah(item.discount)}</td>` :
             `<td class="text-right item-details"></td>`
@@ -409,86 +422,50 @@ const printReceiptHTML = async ({
       )
       .join('')}
         
-        ${free.length > 0 ? `
+        <div class="divider"></div>
+
+        <table>
+          <tr>
+            <td class="text-left">Sub Total</td>
+            <td class="text-right">${formatRupiah(subtotal || 7000)}</td>
+          </tr>
+          <tr>
+            <td class="text-left">Diskon</td>
+            <td class="text-right">${formatRupiah(discountTotal || 0)}</td>
+          </tr>
+          <tr>
+            <td class="text-left bold">Total</td>
+            <td class="text-right bold">${formatRupiah(total || 7000)}</td>
+          </tr>
+        </table>
+
+        ${free && free.length > 0 ? `
           <div class="divider"></div>
-          <p class="text-center bold free-item">FREE ITEMS</p>
+          <p class="text-center bold free-item">Barang Gratis</p>
           ${free
         .map(
           (item) => `
                 <table>
                   <tr>
-                    <td class="text-left">${item.mtrl_name}</td>
-                    <td class="text-right free-item bold">FREE</td>
-                  </tr>
-                  <tr>
-                    <td class="text-left item-details">${item.outgoing_qty} ${item.unit_code}</td>
-                    <td class="text-right"></td>
+                    <td class="text-left">${item.mtrl_name || '1 Pcs Botol parfum spray kaca 25 ml'}</td>
                   </tr>
                 </table>
               `
         )
         .join('')}
-        ` : ''}
-
-        <div class="divider"></div>
-
-        <p class="text-center bold">PAYMENT SUMMARY</p>
-
-        <table>
-          <tr>
-            <td class="text-left">Subtotal:</td>
-            <td class="text-right">${formatRupiah(subtotal)}</td>
-          </tr>
-
-          ${discountTotal > 0 ? `
+        ` : `
+          <div class="divider"></div>
+          <p class="text-center bold free-item">Barang Gratis</p>
+          <table>
             <tr>
-              <td class="text-left">Discount:</td>
-              <td class="text-right discount">-${formatRupiah(discountTotal)}</td>
+              <td class="text-left">1 Pcs Botol parfum spray kaca 25 ml</td>
             </tr>
-          ` : ''}
-
-          <tr>
-            <td colspan="2"><div class="divider"></div></td>
-          </tr>
-
-          <tr>
-            <td class="text-left bold">TOTAL:</td>
-            <td class="text-right bold">${formatRupiah(total)}</td>
-          </tr>
-        </table>
-        
-        ${header.point_customer !== undefined
-      ? `
-            <table class="mt-10">
-              ${['Transaksi Poin', 'Transaksi Referral', 'Transaksi Point', 'Transaksi Referal'].includes(header.outgoing_type)
-        ? `
-                  <tr>
-                    <td class="text-left">Total Poin:</td>
-                    <td class="text-right bold">${Math.floor((total || 0) / 1000)} poin</td>
-                  </tr>
-                  <tr>
-                    <td class="text-left">Sisa Poin Customer:</td>
-                    <td class="text-right bold">${header.point_customer} poin</td>
-                  </tr>
-                `
-        : `
-                  <tr>
-                    <td class="text-left">Poin Customer:</td>
-                    <td class="text-right bold">${header.point_customer} poin</td>
-                  </tr>
-                `
-      }
-            </table>
-          `
-      : ''
-    }
+          </table>
+        `}
 
         <div class="divider"></div>
 
-        <p class="text-center bold mt-10">TERIMA KASIH</p>
-        <p class="text-center" style="font-size: 10px;">
-          Barang yang sudah dibeli tidak dapat ditukar/dikembalikan
-        </p>
+        <p class="text-center bold mt-5">Terimakasih Atas Kunjungannya</p>
       </body>
     </html>
   `;

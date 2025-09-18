@@ -85,11 +85,10 @@ export default function HomeScreen() {
                 <Text className="mt-4 text-2xl text-red-400">Error fetching data</Text>
               ) : (
                 <>
-                  <Text className="mt-2 text-5xl font-extrabold text-center text-white">{formatRupiah(transAmount)}</Text>
+                  <Text className="mt-2 font-extrabold text-center text-white text-7xl">{formatRupiah(transAmount)}</Text>
 
-                  <View className="px-4 py-3 mt-6 bg-white/20 rounded-xl">
-                    <Text className="mb-1 text-sm text-center text-white">Product Sold</Text>
-                    <Text className="text-2xl font-bold text-center text-white">{totalTrans}</Text>
+                  <View className="px-4 py-3 mt-6 rounded-xl">
+                    <Text className="text-sm text-center text-white capitalize ">Total Transaksi hari ini  : {totalTrans}</Text>
                   </View>
                 </>
               )}

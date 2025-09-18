@@ -1,13 +1,15 @@
-export const getInitials = (name: string) => {
-        const names = name.split(' ');
-        let initials = names[0].substring(0, 1).toUpperCase();
-
-        if (names.length > 1) {
-            initials += names[names.length - 1].substring(0, 1).toUpperCase();
-        }
-
-        return initials;
-    };
-
-
-    
+// utils/users.ts
+export const getInitials = (name: string | null | undefined): string => {
+  if (!name || typeof name !== 'string') {
+    return '??';
+  }
+  
+  const names = name.trim().split(' ');
+  if (names.length === 0) return '??';
+  
+  if (names.length === 1) {
+    return names[0].charAt(0).toUpperCase();
+  }
+  
+  return (names[0].charAt(0) + names[names.length - 1].charAt(0)).toUpperCase();
+};

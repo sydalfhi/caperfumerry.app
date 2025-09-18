@@ -1,7 +1,7 @@
 // app/transaction/[id].tsx
 import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
 import React from 'react';
-import { useLocalSearchParams } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTransactionDetail } from '../../../../hooks/useRiwayat';
 import { Ionicons } from '@expo/vector-icons';
@@ -39,7 +39,10 @@ const TransactionIdScreen = () => {
       <ScrollView className="p-4">
         <View className="flex-row items-center justify-between mb-6">
           <Text className="text-2xl font-bold text-gray-900">Detail Transaksi</Text>
-          <Text className="px-3 py-1 text-xs font-medium bg-gray-200 rounded-full">#{id}</Text>
+          <View className='flex-row gap-5'>
+            <Link href={`/checkout/receipts/${id}`}><Ionicons name="print" size={24} color="#007AFF" /></Link>
+            <Text className="px-3 py-1 text-xs font-medium bg-gray-200 rounded-full">#{id}</Text>
+          </View>
         </View>
 
         {/* Transaction Summary */}
@@ -169,7 +172,7 @@ const TransactionIdScreen = () => {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </SafeAreaView >
   );
 };
 

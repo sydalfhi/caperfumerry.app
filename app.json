@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "CA Perfumary",
-    "slug": "ca_perfumary",
-    "scheme": "ca_perfumary",
+    "name": "CA Perfumerry",
+    "slug": "ca_original_react",
+    "scheme": "ca_perfumerry",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

@@ -75,16 +75,16 @@ const FreeItemsSelection = () => {
   };
 
   if (isLoading) {
-    return <Text>Loading free items...</Text>;
+    return <Text>Loading item gratis...</Text>;
   }
 
   if (isError) {
-    return <Text>Error loading free items</Text>;
+    return <Text>Error loading item gratis</Text>;
   }
 
   return (
     <View className="p-4 bg-white rounded-lg shadow-sm">
-      <Text className="mb-4 text-lg font-bold">Free Items</Text>
+      <Text className="mb-4 text-lg font-bold">Item Gratis</Text>
 
       {/* Selected items display */}
       {selectedItems.length > 0 ? (
@@ -127,7 +127,7 @@ const FreeItemsSelection = () => {
       <Modal visible={showItemModal} animationType="slide" transparent>
         <View className="justify-center flex-1 p-4 bg-black bg-opacity-50">
           <View className="bg-white rounded-lg p-4 max-h-[80%]">
-            <Text className="mb-4 text-xl font-bold">Select Free Items</Text>
+            <Text className="mb-4 text-xl font-bold">Select Item Gratis</Text>
 
             <FlatList
               data={freeItemsData}

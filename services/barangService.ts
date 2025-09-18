@@ -1,5 +1,5 @@
 import api, { API_VERSION } from '../lib/axios';
-import { Kategori } from '../types/KategoryType';
+
 
 interface GetBarangListParams {
   pageParam?: number;
