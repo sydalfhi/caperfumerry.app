@@ -49,6 +49,7 @@ const SettingScreen = () => {
                     </View>
                     <View>
                         <Text className="text-lg font-semibold text-gray-800">{user?.username || 'Guest'}</Text>
+                        <Text className="text-gray-500">Nama Toko: {user?.ware_name || '-'}</Text>
                         <Text className="text-gray-500">Warehouse: {user?.ware_code || '-'}</Text>
                     </View>
                 </View>

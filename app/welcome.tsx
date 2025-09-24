@@ -25,7 +25,6 @@ export default function WelcomeScreen() {
   };
 
   const { data: versionApp, isLoading, isError } = useLastVersionApp();
-  // console.log("🚀 ~ WelcomeScreen ~ versionApp:", versionApp)
   const [needsUpdate, setNeedsUpdate] = useState(false);
 
   useEffect(() => {
@@ -45,11 +44,12 @@ export default function WelcomeScreen() {
 
   const ForceUpdateModal = ({ visible }) => {
     const handleUpdate = () => {
-      const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.syadalfhi.ca_original_react';
-      Linking.openURL(playStoreUrl).catch(() => {
-        Alert.alert('Gagal membuka Play Store', 'Silakan coba lagi nanti.');
+      const apkUrl = 'https://cadev.salfasoft.com/aplikasi/caparfume.apk';
+      Linking.openURL(apkUrl).catch(() => {
+        Alert.alert('Gagal membuka tautan', 'Silakan coba lagi nanti.');
       });
     };
+
 
     return (
       <Modal

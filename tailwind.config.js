@@ -14,4 +14,8 @@ module.exports = {
     },
   },
   plugins: [],
+  media: {
+    md: "@media (min-width: 768px)",
+    lg: "@media (min-width: 1024px)",
+  },
 };

@@ -4,7 +4,8 @@
     "slug": "ca_original_react",
     "scheme": "ca_perfumerry",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "sdkVersion": "52.0.0",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
@@ -24,6 +25,7 @@
       "edgeToEdgeEnabled": true,
       "package": "com.syadalfhi.ca_original_react",
       "permissions": [
+        "android.permission.CAMERA",
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE"
       ],
@@ -34,7 +36,13 @@
       "bundler": "metro"
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Izinkan $(PRODUCT_NAME) mengakses kamera anda untuk memindai barcode."
+        }
+      ]
     ],
     "extra": {
       "router": {},

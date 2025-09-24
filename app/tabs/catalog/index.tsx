@@ -1,7 +1,6 @@
-import { Link } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
+
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { useRouter } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { Feather, Ionicons } from '@expo/vector-icons';
 import {
   View,
@@ -16,36 +15,50 @@ import {
   Alert,
   ActivityIndicator,
   ScrollView,
+  RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import KategoriHorizontal from '../../../components/fragments/KategoriHorizontal';
 import { useBarangKategori } from '../../../hooks/useBarangKategori';
 import KategoriHorizontalPlaceholder from '../../../components/fragments/KategoriHorizontalPlaceholder';
-
 import { useBarangList } from '../../../hooks/useBarangList';
-
 import { formatCurrency } from '../../../utils/formatCurrency';
 import { useShallow } from 'zustand/react/shallow';
 import { useAuthStore } from '../../../store/authStore';
 import { useCartStore } from '../../../store/cartStore';
 import { queryClient } from '../../../lib/query';
-
+import { debounce } from '../../../utils/debounce';
+import useCheckoutStore from '../../../store/checkoutStore';
 const screenHeight = Dimensions.get('window').height;
 
 
 const CatalogScreen = () => {
   const { user } = useAuthStore();
-  // user?.ware_code || ''
+  const router = useRouter();
+  const [listKey, setListKey] = useState(1);
+  const [selectedKategoriId, setSelectedKategoriId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
 
+  const { data: kategoriList, isLoading: kategoriListLoading, isError: kategoriListError } = useBarangKategori(user?.ware_code || '');
+  const allCategory = { cat_id: 0, cat_name: 'Semua' }; // id 0 untuk kategori "Semua"
+
+  const kategoriWithAll = kategoriList?.data
+    ? [allCategory, ...kategoriList.data]
+    : [allCategory];
+
+
+  const [id_where_get_from_scan, setIdWhereGetFromScan] = useCheckoutStore(
+    useShallow((state) => [
+      state.id_where_get_from_scan,
+      state.setIdWhereGetFromScan,
+    ])
+  );
 
   const [items, addToCart] = useCartStore(
     useShallow((state) => [state.items, state.addToCart])
   );
-  const router = useRouter();
-
-  const { data: kategoriList, isLoading: kategoriListLoading, isError: kategoriListError } = useBarangKategori(user?.ware_code || '');
-  const [selectedKategoriId, setSelectedKategoriId] = useState<string | null>(null);
-
   const {
     data,
     isLoading: barangListLoading,
@@ -53,37 +66,59 @@ const CatalogScreen = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-
     refetch: refetchBarangList,
-  } = useBarangList(user?.ware_code || '', selectedKategoriId);
+  } = useBarangList(user?.ware_code || '', selectedKategoriId, id_where_get_from_scan, debouncedQuery);
 
-  const handleKategoriPress = (id: string, nama: string) => {
-    // console.log(`Kategori dipilih: ${nama} (ID: ${id})`);
-    setSelectedKategoriId(id);
+
+
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setIdWhereGetFromScan('');
+    refetchBarangList().finally(() => {
+      setRefreshing(false);
+    });
+  }, [refetchBarangList]);
+
+  const handleKategoriPress = (id: number, nama: string) => {
+    setSelectedKategoriId(id === 0 ? '' : id.toString());
     queryClient.cancelQueries(['barangList', user?.ware_code, selectedKategoriId]);
-
-    // Set kategori baru
-    setSelectedKategoriId(id);
-
-    // Refetch data baru
-    queryClient.invalidateQueries(['barangList', user?.ware_code, id]);
+    setSelectedKategoriId(id === 0 ? '' : id.toString());
+    queryClient.invalidateQueries(['barangList', user?.ware_code, id === 0 ? '' : id.toString()]);
   };
 
-  // Untuk render data
   const allItems = data?.pages.flatMap(page => page.items) || [];
 
+  const filteredItems = useMemo(() => {
+    if (!searchQuery.trim()) return allItems;
 
-  // Fungsi untuk handle tombol muat lebih banyak
+    return allItems.filter((item) =>
+      item.mtrl_name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [searchQuery, allItems]);
+
+  useEffect(() => {
+    const runDebounce = debounce((text: string) => {
+      setDebouncedQuery(text);
+    }, 1000); // 500ms delay
+
+    runDebounce(searchQuery);
+
+  }, [searchQuery]);
+
+  useEffect(() => {
+    queryClient.invalidateQueries(['barangList', user?.ware_code, selectedKategoriId, debouncedQuery]);
+  }, [selectedKategoriId, debouncedQuery]);
+
+
   const handleLoadMore = () => {
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
   };
 
-
-
   const renderFooter = () => {
-    if (!hasNextPage) return null;
+    if (data && !hasNextPage || data.pages[0].items.length <= 1) return null;
 
     return (
       <View className="items-center py-4 bg-transparent">
@@ -108,9 +143,6 @@ const CatalogScreen = () => {
     );
   };
 
-
-
-
   const [selectedItem, setSelectedItem] = useState({
     mtrl_code: '',
     mtrl_name: '',
@@ -123,8 +155,6 @@ const CatalogScreen = () => {
     subTotal: 0,
     description: '',
   });
-
-
 
   const [modalVisible, setModalVisible] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -181,6 +211,7 @@ const CatalogScreen = () => {
     }
   };
   const openModal = (item: any) => {
+    setIdWhereGetFromScan('');
     setSelectedItem({
       ...item,
       jumlah: 0,
@@ -221,18 +252,28 @@ const CatalogScreen = () => {
     ]).start(() => setModalVisible(false));
   };
 
-  let conter = 0;
+  const isTablet = () => {
+    const { width } = Dimensions.get('window');
+
+    if (width >= 768) {
+      return true; // Lebar layar 768dp atau lebih dianggap tablet
+    }
+    return false; // Lebar layar 600dp atau lebih dianggap tablet
+  };
+
   const renderItem = ({ item }: { item: any }) => (
     <TouchableOpacity
       className="px-3 py-3 mb-3 bg-white rounded-xl"
       style={{
         shadowColor: '#357ABD',
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
+        shadowOpacity: 0.25,
         shadowRadius: 6,
-        elevation: 3,
+        elevation: 5,
         borderLeftWidth: 4,
-        borderLeftColor: '#357ABD'
+        borderLeftColor: '#357ABD',
+        marginHorizontal: isTablet() ? 1 : 0,
+        width: isTablet() ? '48%' : '100%'
       }}
       onPress={() => openModal(item)}
     >
@@ -287,9 +328,7 @@ const CatalogScreen = () => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-gray">
-      {/* <StatusBar style="dark" /> */}
-
+    <SafeAreaView className="flex-1 mt-2 bg-gray">
       {items.length > 0 && (
         <Animated.View
           className='absolute z-10 bottom-4 left-4 right-4'
@@ -331,6 +370,42 @@ const CatalogScreen = () => {
           <Text className="text-2xl font-bold text-gray-900">Katalog Parfum</Text>
           <Text className="text-gray-500">Temukan aroma favorit Anda</Text>
         </View>
+        <View className="flex-row items-center px-5 mb-1">
+          <View className="flex-1 mr-2">
+            <TextInput
+              className="w-full px-4 py-2 text-sm bg-white border border-gray-300 rounded-lg"
+              placeholder="Cari parfum berdasarkan nama"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+            />
+          </View>
+
+          <Link
+            href="/tabs/catalog/scanbarcode"
+            className="items-center justify-center w-10 h-10 bg-white border border-gray-300 rounded-lg"
+          >
+            <View className='items-center justify-center w-full h-full '>
+              <Ionicons name="barcode-outline" size={22} color="#4B5563" />
+            </View>
+          </Link>
+
+        </View>
+        <View className='px-5 mb-4'>
+
+          {(id_where_get_from_scan || searchQuery) && (
+            <TouchableOpacity
+              onPress={() => {
+                setSearchQuery('');
+                setIdWhereGetFromScan('');
+              }}
+              className="flex-row items-center justify-center p-2 mt-3 bg-red-100 rounded-lg"
+            >
+              <Ionicons name="close-circle" size={16} color="#ef4444" />
+              <Text className="ml-1 text-red-600">Hapus Filter</Text>
+            </TouchableOpacity>
+          )}
+
+        </View>
 
         {kategoriList && (
           <View className="mb-5">
@@ -344,7 +419,7 @@ const CatalogScreen = () => {
               <KategoriHorizontalPlaceholder />
             ) : (
               <KategoriHorizontal
-                kategoriList={kategoriList}
+                kategoriList={{ data: kategoriWithAll }}
                 onKategoriPress={handleKategoriPress}
               />
             )}
@@ -383,17 +458,24 @@ const CatalogScreen = () => {
                 <Text className="py-10 text-center text-gray-500">Tidak ada barang</Text>
               ) : (
                 <FlatList
-                  data={allItems}
+                  key={listKey} // Key yang berubah untuk memicu render ulang saat numColumns berubah
+                  data={filteredItems}
+
                   renderItem={renderItem}
                   keyExtractor={(item) => item.mtrl_code}
                   onEndReached={handleLoadMore}
                   onEndReachedThreshold={0.5}
                   ListFooterComponent={renderFooter}
+                  numColumns={isTablet() ? 2 : 1}
+                  columnWrapperStyle={isTablet() ? { justifyContent: 'space-between' } : null}
                   contentContainerStyle={{
-                    flexGrow: 1,
-                    paddingBottom: 30
+                    paddingHorizontal: 4,
+                    paddingBottom: 200,
                   }}
                   showsVerticalScrollIndicator={true}
+                  refreshControl={
+                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                  }
                 />
               )}
             </View>

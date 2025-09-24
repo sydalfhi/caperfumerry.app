@@ -1,8 +1,7 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation } from "@tanstack/react-query";
 
-import { useAuthStore } from '../store/authStore';
-import api, { API_VERSION } from '../lib/axios';
-
+import { useAuthStore } from "../store/authStore";
+import api, { API_VERSION } from "../lib/axios";
 
 interface LoginData {
   username: string;
@@ -24,19 +23,14 @@ export const useLogin = () => {
   return useMutation<LoginResponse, Error, LoginData>({
     mutationFn: async (loginData) => {
       const formData = new URLSearchParams();
-      formData.append('username', loginData.username);
-      formData.append('password', loginData.password);
+      formData.append("username", loginData.username);
+      formData.append("password", loginData.password);
 
-      const response = await api.post(
-        `${API_VERSION}/login`,
-        formData,
-        {
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-        }
-      );
-
+      const response = await api.post(`${API_VERSION}/login`, formData, {
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+      });
 
       return response.data;
     },

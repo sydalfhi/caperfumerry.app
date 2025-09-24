@@ -4,5 +4,5 @@ export interface UserData {
   username: string;
   ware_code: string;
   points?: number;
-
+  ware_name: string;
 }

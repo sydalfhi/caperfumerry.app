@@ -12,7 +12,7 @@ import { useCartStore } from '../../store/cartStore'
 import { useFreeItemsStore } from '../../store/useFreeItemsStore'
 import { Customer } from '../../types/customer'
 import { useSearchCustomer } from '../../hooks/useSearchCustomer'
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 
 
 const CheckoutScreen = () => {
@@ -110,22 +110,25 @@ const CheckoutScreen = () => {
     const handlePayment = async () => {
 
         if (selectedCustomer === null) {
-            Alert.alert('Error', 'Pilih pelanggan terlebih dahulu')
-            return
+
+            if (paymentMethod != 'cash') {
+                Alert.alert('', 'Pilih pelanggan terlebih dahulu')
+                return
+            }
 
         }
 
 
         if (paymentMethod === 'cash') {
             if (!cashAmount || isNaN(parseFloat(cashAmount))) {
-                Alert.alert('Error', 'Masukkan jumlah uang yang valid')
+                Alert.alert('', 'Masukkan jumlah uang yang valid')
                 return
             }
 
             if (parseFloat(cashAmount) < totalAmount) {
                 const shortage = totalAmount - parseFloat(cashAmount)
                 Alert.alert(
-                    'Uang Kurang',
+                    '',
                     `Uang tunai kurang ${formatCurrency(shortage)}`
                 )
                 return
@@ -195,7 +198,7 @@ const CheckoutScreen = () => {
                     router.replace('/checkout/receipts/' + data?.id_transaksi);
 
                 } else {
-                    alert('Transaction error: ' + data?.metadata?.message);
+                    Alert.alert('Transaction error: ' + data?.metadata?.message);
                 }
             },
             onError: (error) => {
@@ -485,17 +488,17 @@ const CheckoutScreen = () => {
             <View className="flex-row mt-6 ">
                 {/* Tombol Clear */}
                 <TouchableOpacity
-                    className="flex-row items-center w-[20%] justify-center py-3 mr-2 bg-gray-100 border border-gray-300 rounded-xl"
-                    onPress={clearAll}
+                    className="flex-row items-center w-[30%] justify-center py-3 mr-2 bg-gray-100 border border-gray-300 rounded-xl"
+                    onPress={() => router.back()}
                     disabled={isLoading}
                 >
-                    <Ionicons name="trash-outline" size={18} color="#6B7280" />
-                    <Text className="ml-2 font-medium text-gray-700">Clear</Text>
+                    <MaterialIcons name="cancel" size={24} color="red" />
+                    <Text className="ml-2 font-medium text-gray-700">Batal</Text>
                 </TouchableOpacity>
 
                 {/* Tombol Bayar Sekarang - LEBIH BESAR */}
                 <TouchableOpacity
-                    className="flex-row items-center justify-center w-[80%] py-4 bg-blue-600 shadow-lg rounded-xl"
+                    className="flex-row items-center justify-center w-[70%] py-4 bg-blue-600 shadow-lg rounded-xl"
                     onPress={confirmPayment}
                     disabled={isLoading || !isPaymentValid}
                     style={{ opacity: isLoading || !isPaymentValid ? 0.6 : 1 }}

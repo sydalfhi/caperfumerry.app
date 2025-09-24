@@ -11,6 +11,7 @@ const ReceiptsScreen = () => {
   const { id } = useLocalSearchParams();
   const { user } = useAuthStore()
   const ware_code = user?.ware_code;
+  const nama_toko = user?.ware_name;
   const outgoing_no = id;
   const router = useRouter();
 
@@ -82,8 +83,8 @@ const ReceiptsScreen = () => {
                 <MaterialIcons name="store" size={20} color="#3B82F6" />
               </View>
               <View>
-                <Text className="text-sm text-gray-500">Warehouse</Text>
-                <Text className="text-lg font-bold text-gray-800">{ware_code}</Text>
+                <Text className="text-sm text-gray-500">Toko</Text>
+                <Text className="text-lg font-bold text-gray-800">{nama_toko}</Text>
               </View>
             </View>
 
@@ -93,7 +94,7 @@ const ReceiptsScreen = () => {
               </View>
               <View>
                 <Text className="text-sm text-gray-500">Customer</Text>
-                <Text className="text-lg font-bold text-gray-800">{transactionHeader.customer || 'N/A'}</Text>
+                <Text className="text-lg font-bold text-gray-800">{transactionHeader.customer || 'Umum'}</Text>
               </View>
             </View>
 
@@ -254,6 +255,7 @@ const ReceiptsScreen = () => {
               subtotal,
               discountTotal,
               total,
+              nama_toko
             });
           }}
         >
@@ -274,6 +276,7 @@ const printReceiptHTML = async ({
   total,
   ware_code,
   id,
+  nama_toko,
 }) => {
   const formatDate = () => {
     if (header.outgoing_date) {
@@ -378,7 +381,7 @@ const printReceiptHTML = async ({
           <table>
             <tr>
               <td class="text-left">No</td>
-              <td class="text-left">:${id || 'T10425090018'}</td>
+              <td class="text-left">:${id || '-'}</td>
             </tr>
             <tr>
               <td class="text-left">Waktu Transaksi</td>
@@ -392,11 +395,11 @@ const printReceiptHTML = async ({
         <table>
           <tr>
             <td class="text-left">Toko</td>
-            <td class="text-left">:${header.store || 'TOKO KALASAN (RK)'}</td>
+            <td class="text-left">:${nama_toko || '-'}</td>
           </tr>
           <tr>
             <td class="text-left">Pelanggan</td>
-            <td class="text-left">:${header.customer || 'Imamul haroki'}</td>
+            <td class="text-left">:${header.customer || 'Umum'}</td>
           </tr>
         </table>
 
@@ -407,11 +410,11 @@ const printReceiptHTML = async ({
         (item) => `
               <table>
                 <tr>
-                  <td class="text-left">${item.mtrl_name || '1 mL BACCARAT ROUGE'}</td>
+                  <td class="text-left">${item.mtrl_name || '-'}</td>
                   <td class="text-right">${formatRupiah((item.price_sell || 0) * (item.outgoing_qty || 0) - (item.discount || 0))}</td>
                 </tr>
                 <tr>
-                  <td class="text-left item-details">${item.outgoing_qty || 1} ${item.unit_code || 'mL'} × ${formatRupiah(item.price_sell || 7000)}</td>
+                  <td class="text-left item-details">${item.outgoing_qty || 1} ${item.unit_code || 'mL'} × ${formatRupiah(item.price_sell || 0)}</td>
                   ${item.discount > 0 ?
             `<td class="text-right item-details discount">-${formatRupiah(item.discount)}</td>` :
             `<td class="text-right item-details"></td>`
@@ -427,7 +430,7 @@ const printReceiptHTML = async ({
         <table>
           <tr>
             <td class="text-left">Sub Total</td>
-            <td class="text-right">${formatRupiah(subtotal || 7000)}</td>
+            <td class="text-right">${formatRupiah(subtotal || 0)}</td>
           </tr>
           <tr>
             <td class="text-left">Diskon</td>
@@ -435,7 +438,7 @@ const printReceiptHTML = async ({
           </tr>
           <tr>
             <td class="text-left bold">Total</td>
-            <td class="text-right bold">${formatRupiah(total || 7000)}</td>
+            <td class="text-right bold">${formatRupiah(total || 0)}</td>
           </tr>
         </table>
 
@@ -447,7 +450,7 @@ const printReceiptHTML = async ({
           (item) => `
                 <table>
                   <tr>
-                    <td class="text-left">${item.mtrl_name || '1 Pcs Botol parfum spray kaca 25 ml'}</td>
+                    <td class="text-left">${item.mtrl_name || '-'}</td>
                   </tr>
                 </table>
               `
