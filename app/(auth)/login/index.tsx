@@ -22,6 +22,7 @@ export default function LoginScreen() {
   const router = useRouter();
 
   const handleSubmit = (values, { setSubmitting }) => {
+
     login(values, {
       onSuccess: (data) => {
         setSubmitting(false);
@@ -30,7 +31,8 @@ export default function LoginScreen() {
           const userData = {
             id: data.data?.id,
             username: data.data?.username,
-            ware_code: data.data?.ware_code
+            ware_code: data.data?.ware_code,
+            ware_name: data.data?.ware_name
           };
 
           useAuthStore.getState().setToken(data.data.token); // Jika ada token
@@ -114,6 +116,7 @@ export default function LoginScreen() {
                 <TouchableOpacity
                   className={`flex-row items-center justify-center p-4 rounded-lg ${isSubmitting || isPending ? 'bg-blue-700' : 'bg-blue-600'}`}
                   onPress={handleSubmit}
+                  // onPress={() => alert('Sign In')}
                   disabled={isSubmitting || isPending}
                   activeOpacity={0.8}
                 >
@@ -146,6 +149,6 @@ export default function LoginScreen() {
           )}
         </Formik>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </SafeAreaView >
   );
 }

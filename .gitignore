@@ -4,9 +4,9 @@
 node_modules/
 
 # Expo
-android/
 
 .expo/
+android/*
 dist/
 web-build/
 expo-env.d.ts

@@ -1,8 +1,7 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "tsx": "react",
-    "jsx": "react",
+    "jsx": "react-native",
     "strict": true
   }
 }
